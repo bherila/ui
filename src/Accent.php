@@ -7,6 +7,7 @@ enum Accent: string
 {
     case Ocean = 'ocean';
     case Forest = 'forest';
+    case Jade = 'jade';
     case Amber = 'amber';
     case Rust = 'rust';
     case Plum = 'plum';

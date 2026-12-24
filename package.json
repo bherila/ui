@@ -1,6 +1,6 @@
 {
   "name": "bwh-ui",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Shared look and React components for BWH applications.",
   "license": "MIT",
   "type": "module",

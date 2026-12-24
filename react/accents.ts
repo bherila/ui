@@ -2,6 +2,7 @@
 export const ACCENTS = [
   { value: 'ocean', label: 'Ocean' },
   { value: 'forest', label: 'Forest' },
+  { value: 'jade', label: 'Jade' },
   { value: 'amber', label: 'Amber' },
   { value: 'rust', label: 'Rust' },
   { value: 'plum', label: 'Plum' },

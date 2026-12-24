@@ -34,7 +34,7 @@ security policy needs no exception.
 
 ## Accents
 
-Ocean (the default), Forest, Amber, Rust, Plum, Rose and Mono. Set one on the page:
+Ocean (the default), Forest, Jade, Amber, Rust, Plum, Rose and Mono. Set one on the page:
 
 ```blade
 <html data-accent="{{ \BWH\Ui\Accent::fromOrDefault($stored)->value }}">
