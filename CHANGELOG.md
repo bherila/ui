@@ -2,7 +2,7 @@
 
 Notable changes per release, for both packages. They always have the same version.
 
-## v0.2.0 - 2026-12-24
+## v0.2.1 - 2026-12-24
 
 The components' own words come in English, Spanish, French, and Simplified and Traditional Chinese,
 and counts are written as the language writes numbers. Blade follows the application's locale and
@@ -22,6 +22,11 @@ To upgrade:
 - The sidebar's wrapper is a `<div class="ui-sidebar">`, no longer an `<aside>`.
 - The shell's content has `id="ui-content"`. Put `<x-ui::skip-link />` first in the `<body>`.
 - Replace `<ul class="ui-rows">` with `<x-ui::rows>` or `<Rows>`, or add `role="list"` to it.
+
+## v0.2.0 - 2026-12-24
+
+Do not use. It was tagged on v0.1.1's commit by mistake, so on Packagist it has the same code as
+v0.1.1, and there is no `bwh-ui` for it.
 
 ## v0.1.1 - 2026-12-24
 
