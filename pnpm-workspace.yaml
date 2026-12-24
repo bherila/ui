@@ -1,3 +1,12 @@
+packages:
+  - packages/*
+overrides:
+  # Qualified for bwh-auth with TypeScript 7.1.2 and tsdown 0.23.11. Requalify its declarations and
+  # packed consumers before changing any of the three.
+  rolldown-plugin-dts: 0.31.3
+  esbuild: 0.28.2
 allowBuilds:
   # Its install script only offers editor skills; the published build works without it.
   tsdown: false
+  esbuild: true
+  spotlight-noindex: true

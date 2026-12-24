@@ -1,0 +1,71 @@
+{
+  "name": "bwh-auth",
+  "version": "0.12.0",
+  "description": "Shared React auth UI and browser WebAuthn helpers for BWH applications.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bherila/ui.git",
+    "directory": "packages/auth"
+  },
+  "bugs": {
+    "url": "https://github.com/bherila/ui/issues"
+  },
+  "homepage": "https://github.com/bherila/ui/tree/main/packages/auth#readme",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "README.md",
+    "scripts/spotlight-noindex.mjs"
+  ],
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    }
+  },
+  "scripts": {
+    "build": "tsdown",
+    "prepack": "pnpm run build",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "postinstall": "node scripts/spotlight-noindex.mjs",
+    "verify-package": "node scripts/verify-package.mjs",
+    "check:toolchain": "node scripts/check-toolchain.mjs",
+    "test:toolchain": "node --test scripts/check-toolchain.contract.mjs"
+  },
+  "peerDependencies": {
+    "lucide-react": ">=0.468.0 <2.0.0",
+    "react": "^18.3.0 || ^19.0.0",
+    "react-dom": "^18.3.0 || ^19.0.0"
+  },
+  "devDependencies": {
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "esbuild": "0.28.2",
+    "jsdom": "^31.3.0",
+    "lucide-react": "^1.94.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "spotlight-noindex": "1.1.1",
+    "tsdown": "0.23.11",
+    "typescript": "7.1.2",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2"
+  }
+}
