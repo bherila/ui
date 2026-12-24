@@ -28,9 +28,11 @@ jobs:
         run: |
           corepack enable
           pnpm install --frozen-lockfile
-      - name: Check that the icons were generated
+      - name: Check that the icons and messages were generated
         run: |
           pnpm icons
+          pnpm messages
+          git add --all --intent-to-add
           git diff --exit-code
       - run: pnpm typecheck
       # CI=true, so a missing snapshot fails instead of being written.
@@ -50,7 +52,7 @@ jobs:
       - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2
         with:
           php-version: '8.5'
-          extensions: mbstring, xml, ctype, dom
+          extensions: mbstring, xml, ctype, dom, intl
           coverage: none
       - run: composer update --no-interaction --prefer-dist --prefer-stable ${{ matrix.dependencies }}
       - run: composer validate --strict --no-check-lock

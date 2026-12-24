@@ -22,6 +22,20 @@ class ParityTest extends TestCase
             'page header' => ['page-header', <<<'BLADE'
                 <x-ui::page-header :title="$header['title']" :description="$header['description']"><x-slot:actions><a href="/admin">Refresh</a></x-slot:actions></x-ui::page-header>
                 BLADE],
+            'rows' => ['rows', '<x-ui::rows label="Waiting"><x-ui::row-link href="/" label="Home" /></x-ui::rows>'],
+            'every locale' => ['locales', <<<'BLADE'
+                @foreach (\BWH\Ui\Localization::LANGUAGES as $locale => $name)
+                  @php(app()->setLocale($locale))
+                  <section lang="{{ str_replace('_', '-', $locale) }}">
+                    <x-ui::skip-link />
+                    <x-ui::nav-menu label="Admin" :sections="[]" />
+                    <x-ui::count :value="1234" />
+                    <x-ui::count :value="1234567" />
+                    @foreach (\BWH\Ui\Accent::cases() as $accent)<i>{{ $accent->label() }}</i>@endforeach
+                    <b>{{ $name }}</b>
+                  </section>
+                @endforeach
+                BLADE],
             'row link' => ['row-link', <<<'BLADE'
                 <x-ui::row-link :href="$row['href']" :label="$row['label']" :description="$row['description']" :icon="$row['icon']" :tone="$row['tone']" :count="$row['count']" />
                 BLADE],

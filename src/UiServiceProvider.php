@@ -11,5 +11,6 @@ final class UiServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Blade::anonymousComponentPath(__DIR__.'/../resources/views/components', 'ui');
+        $this->loadTranslationsFrom(__DIR__.'/../resources/lang', 'ui');
     }
 }

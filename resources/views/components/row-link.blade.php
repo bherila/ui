@@ -1,5 +1,5 @@
-@props(['href', 'label', 'description' => null, 'icon' => null, 'tone' => 'accent', 'count' => null, 'countLabel' => 'waiting'])
-{{-- One link of a <ul class="ui-rows">. --}}
+@props(['href', 'label', 'description' => null, 'icon' => null, 'tone' => 'accent', 'count' => null, 'countLabel' => null])
+{{-- One link of <x-ui::rows>. --}}
 <li>
   <a href="{{ $href }}" {{ $attributes->class('ui-row') }}>
     @if ($icon !== null)

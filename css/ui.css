@@ -55,6 +55,34 @@
     border-width: 0;
   }
 
+  /* An outline that points along the text turns around with it. */
+  .ui-icon[data-directional]:dir(rtl) {
+    scale: -1 1;
+  }
+
+  /* Out of sight until a keyboard reaches it. */
+  .ui-skip-link {
+    position: fixed;
+    z-index: 100;
+    inset-block-start: 0.5rem;
+    inset-inline-start: 0.5rem;
+    border-radius: 0.5rem;
+    outline: 2px solid var(--ui-tint-fg);
+    background-color: var(--ui-tint);
+    color: var(--ui-tint-fg);
+    padding: 0.75rem 1rem;
+    font-weight: 600;
+  }
+
+  .ui-skip-link:not(:focus) {
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
   /* A site's own top bar. */
   .ui-bar {
     background-color: var(--ui-bar);
@@ -84,6 +112,11 @@
     letter-spacing: -0.02em;
     line-height: 1.2;
     overflow-wrap: anywhere;
+  }
+
+  /* Tight letters break the joins of Arabic script. */
+  .ui-page-title:dir(rtl) {
+    letter-spacing: normal;
   }
 
   .ui-page-description {
@@ -304,17 +337,16 @@
   .ui-nav-menu-current {
     flex: 1 1 0;
     min-width: 0;
-    overflow: hidden;
+    overflow-wrap: anywhere;
     font-weight: 600;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    line-height: 1.25rem;
   }
 
   .ui-nav-menu-button {
     display: flex;
-    flex-shrink: 0;
     align-items: center;
     gap: 0.5rem;
+    max-width: 60%;
     color: var(--ui-tint-fg);
     font-size: 0.875rem;
     font-weight: 600;
@@ -344,6 +376,11 @@
     min-width: 0;
   }
 
+  /* It takes focus from the skip link only, and is no control. */
+  .ui-shell-content:focus {
+    outline: none;
+  }
+
   @media (width >= 64rem) {
     .ui-shell {
       display: grid;
@@ -356,7 +393,7 @@
 
     .ui-sidebar {
       display: block;
-      border-right: 1px solid var(--ui-side-line);
+      border-inline-end: 1px solid var(--ui-side-line);
       background-color: var(--ui-side);
     }
 
@@ -395,7 +432,36 @@
     background-color: var(--ui-heading);
   }
 
+  /* High contrast modes replace every background, so draw what only a background shows. */
+  @media (forced-colors: active) {
+    .ui-nav-link[aria-current='page'] {
+      forced-color-adjust: none;
+      background-color: SelectedItem;
+      color: SelectedItemText;
+      outline-color: SelectedItemText;
+    }
+
+    /* These modes leave an icon's color alone, so it has to follow its link's. */
+    .ui-row > .ui-icon,
+    .ui-nav-link > .ui-icon,
+    .ui-nav-link:hover > .ui-icon,
+    .ui-nav-link[aria-current='page'] > .ui-icon {
+      color: inherit;
+    }
+
+    .ui-count,
+    .ui-tile,
+    .ui-rows {
+      border: 1px solid;
+    }
+
+    .ui-swatch {
+      forced-color-adjust: none;
+    }
+  }
+
   @media print {
+    .ui-skip-link,
     .ui-nav-menu,
     .ui-sidebar {
       display: none;

@@ -56,10 +56,12 @@ can show `<span class="ui-swatch" data-accent="forest"></span>`. The list for a 
 | `<x-ui::nav-menu>` | `<NavMenu>` | The bar with the page's name that opens the links, below 64rem |
 | `<x-ui::nav>` | `<Nav>` | The links alone |
 | `<x-ui::page-header>` | `<PageHeader>` | The page's `h1`, a description and actions |
-| `<x-ui::row-link>` | `<RowLink>` | One link of a `<ul class="ui-rows">`, such as a work queue |
+| `<x-ui::rows>` | `<Rows>` | A list of links, such as a work queue |
+| `<x-ui::row-link>` | `<RowLink>` | One link of that list |
 | `<x-ui::count>` | `<Count>` | A number that is waiting for someone; nothing for 0 or null |
 | `<x-ui::icon-tile>` | `<IconTile>` | An icon on a tint; `tone` is `accent`, `alert` or `ok` |
 | `<x-ui::icon>` | `<Icon>` | An outline from `resources/icons.json` |
+| `<x-ui::skip-link>` | `<SkipLink>` | Takes a keyboard past the bars and the sidebar |
 
 Navigation takes the same data in both:
 
@@ -90,6 +92,46 @@ scrolls away with the page instead, use `--ui-shell-above: 3.5rem`, so the end o
 is reachable before the page is scrolled.
 `--ui-sidebar-width` is 17rem.
 
+## Languages
+
+The few words of the components' own, such as "Menu" and "waiting", come in English (`en`), Spanish
+(`es`), French (`fr`), and Simplified (`zh_Hans`) and Traditional (`zh_Hant`) Chinese. Counts are
+written as the language writes numbers, which needs the `intl` extension in PHP. Everything else on
+a page is the application's own, already translated.
+
+Blade follows `app()->getLocale()` and React follows `<html lang>`, so the usual layout is enough:
+
+```blade
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+```
+
+For a right-to-left language, also set `dir="rtl"` there. `<LocaleProvider locale="fr">` sets
+another locale for the React components inside it, such as when they render on a server.
+
+A locale without words of its own takes the closest: `fr_CA` has French, `zh_TW` and `zh_HK` have
+Traditional Chinese, `zh` and `zh_CN` have Simplified, and the rest have English. An application can
+use the same rules for its own languages, with `Localization::match($locale, ['en', 'fr'])` in PHP
+and `matchLocale(locale, ['en', 'fr'])` in React. `useLocale()` is the locale of the page.
+
+Code outside React has `matchLocale`, `pageLocale()` and `LANGUAGES` in `bwh-ui/locale`, which loads no
+components. `LANGUAGES` has each language's own name for a menu, as `Localization::LANGUAGES` does in PHP.
+
+- `count-label` can change with the number: `:count-label="fn ($count) => trans_choice('admin.waiting', $count)"`,
+  or `countLabel={(count) => …}` in React.
+- An application can replace a word in `lang/vendor/ui/{locale}/ui.php`, or with a prop in React.
+- An accent's name for a picker is `$accent->label()`, or `accentLabel(accent, useLocale())`.
+
+## Accessibility
+
+The components take care of landmarks, names, focus, contrast (4.5:1 in every accent), high
+contrast modes and right-to-left layout. An application still has to:
+
+- Put `<x-ui::skip-link />` first in the `<body>`. It leads to the shell's content; on a page
+  without a shell, give it the `href` of an element with `tabindex="-1"`.
+- Say in words what an icon, a tone or a swatch shows. Icons are hidden from screen readers, so an
+  icon alone in a button needs an `aria-label` on the button.
+- Give two navigations on one page different labels.
+
 ## Development
 
 ```sh
@@ -100,6 +142,8 @@ composer update && composer lint && composer test
 - `tests/fixtures/*.txt` is the markup both halves must render. The React tests write it
   (`pnpm test -u`) and the Blade tests compare against it, so change both together.
 - `tests/accents.test.ts` checks every accent's text for 4.5:1 contrast, in light and dark.
+- To add a language or change a word, edit `scripts/messages.json` and run `pnpm messages`. A new
+  language also goes in `Localization::LANGUAGES` and `react/match-locale.ts`.
 - To add an icon, add its Lucide name to `scripts/icons.mjs` and run `pnpm icons`.
 
 [RELEASING.md](RELEASING.md) covers releases. Icons are from Lucide ([NOTICE.md](NOTICE.md)).

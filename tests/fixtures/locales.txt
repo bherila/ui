@@ -1,0 +1,195 @@
+section lang="en"
+  a class="ui-skip-link" href="#ui-content"
+    "Skip to main content"
+  details class="ui-nav-menu" data-ui-nav-menu=""
+    summary
+      span class="ui-nav-menu-current"
+        "Admin"
+      span class="ui-nav-menu-button"
+        "Menu"
+        svg aria-hidden="true" class="ui-icon" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"
+          path d="m6 9 6 6 6-6"
+    div class="ui-nav-menu-panel"
+      nav aria-label="Admin" class="ui-nav"
+  span class="ui-count"
+    "1,234"
+    span class="ui-sr-only"
+      "waiting"
+  span class="ui-count"
+    "1,234,567"
+    span class="ui-sr-only"
+      "waiting"
+  i
+    "Ocean"
+  i
+    "Forest"
+  i
+    "Jade"
+  i
+    "Amber"
+  i
+    "Rust"
+  i
+    "Plum"
+  i
+    "Rose"
+  i
+    "Mono"
+  b
+    "English"
+section lang="es"
+  a class="ui-skip-link" href="#ui-content"
+    "Saltar al contenido principal"
+  details class="ui-nav-menu" data-ui-nav-menu=""
+    summary
+      span class="ui-nav-menu-current"
+        "Admin"
+      span class="ui-nav-menu-button"
+        "Menú"
+        svg aria-hidden="true" class="ui-icon" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"
+          path d="m6 9 6 6 6-6"
+    div class="ui-nav-menu-panel"
+      nav aria-label="Admin" class="ui-nav"
+  span class="ui-count"
+    "1.234"
+    span class="ui-sr-only"
+      "en espera"
+  span class="ui-count"
+    "1.234.567"
+    span class="ui-sr-only"
+      "en espera"
+  i
+    "Océano"
+  i
+    "Bosque"
+  i
+    "Jade"
+  i
+    "Ámbar"
+  i
+    "Óxido"
+  i
+    "Ciruela"
+  i
+    "Rosa"
+  i
+    "Monocromo"
+  b
+    "Español"
+section lang="fr"
+  a class="ui-skip-link" href="#ui-content"
+    "Aller au contenu principal"
+  details class="ui-nav-menu" data-ui-nav-menu=""
+    summary
+      span class="ui-nav-menu-current"
+        "Admin"
+      span class="ui-nav-menu-button"
+        "Menu"
+        svg aria-hidden="true" class="ui-icon" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"
+          path d="m6 9 6 6 6-6"
+    div class="ui-nav-menu-panel"
+      nav aria-label="Admin" class="ui-nav"
+  span class="ui-count"
+    "1 234"
+    span class="ui-sr-only"
+      "en attente"
+  span class="ui-count"
+    "1 234 567"
+    span class="ui-sr-only"
+      "en attente"
+  i
+    "Océan"
+  i
+    "Forêt"
+  i
+    "Jade"
+  i
+    "Ambre"
+  i
+    "Rouille"
+  i
+    "Prune"
+  i
+    "Rose"
+  i
+    "Monochrome"
+  b
+    "Français"
+section lang="zh-Hans"
+  a class="ui-skip-link" href="#ui-content"
+    "跳到主要内容"
+  details class="ui-nav-menu" data-ui-nav-menu=""
+    summary
+      span class="ui-nav-menu-current"
+        "Admin"
+      span class="ui-nav-menu-button"
+        "菜单"
+        svg aria-hidden="true" class="ui-icon" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"
+          path d="m6 9 6 6 6-6"
+    div class="ui-nav-menu-panel"
+      nav aria-label="Admin" class="ui-nav"
+  span class="ui-count"
+    "1,234"
+    span class="ui-sr-only"
+      "项待处理"
+  span class="ui-count"
+    "1,234,567"
+    span class="ui-sr-only"
+      "项待处理"
+  i
+    "海洋"
+  i
+    "森林"
+  i
+    "翡翠"
+  i
+    "琥珀"
+  i
+    "铁锈"
+  i
+    "梅子"
+  i
+    "玫瑰"
+  i
+    "单色"
+  b
+    "简体中文"
+section lang="zh-Hant"
+  a class="ui-skip-link" href="#ui-content"
+    "跳到主要內容"
+  details class="ui-nav-menu" data-ui-nav-menu=""
+    summary
+      span class="ui-nav-menu-current"
+        "Admin"
+      span class="ui-nav-menu-button"
+        "選單"
+        svg aria-hidden="true" class="ui-icon" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"
+          path d="m6 9 6 6 6-6"
+    div class="ui-nav-menu-panel"
+      nav aria-label="Admin" class="ui-nav"
+  span class="ui-count"
+    "1,234"
+    span class="ui-sr-only"
+      "項待處理"
+  span class="ui-count"
+    "1,234,567"
+    span class="ui-sr-only"
+      "項待處理"
+  i
+    "海洋"
+  i
+    "森林"
+  i
+    "翡翠"
+  i
+    "琥珀"
+  i
+    "鐵鏽"
+  i
+    "梅子"
+  i
+    "玫瑰"
+  i
+    "單色"
+  b
+    "繁體中文"

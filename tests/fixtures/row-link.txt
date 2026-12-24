@@ -12,5 +12,5 @@ li
       "2"
       span class="ui-sr-only"
         "waiting"
-    svg aria-hidden="true" class="ui-icon" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"
+    svg aria-hidden="true" class="ui-icon" data-directional="" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"
       path d="m9 18 6-6-6-6"

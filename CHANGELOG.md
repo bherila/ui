@@ -2,6 +2,27 @@
 
 Notable changes per release, for both packages. They always have the same version.
 
+## v0.2.0 - 2026-12-24
+
+The components' own words come in English, Spanish, French, and Simplified and Traditional Chinese,
+and counts are written as the language writes numbers. Blade follows the application's locale and
+React follows `<html lang>`. An English page has the same words as before.
+
+New: `Rows` for the list around `RowLink`, `SkipLink`, a count label that can be a function of the
+number, and in React `LocaleProvider`, `useLocale`, `matchLocale` and `accentLabel`. PHP has
+`BWH\Ui\Localization::match()`. Both have `LANGUAGES`, the names for a language menu, and
+`bwh-ui/locale` has the parts that need no React.
+
+Accessibility: each group of links in the navigation has a name, the current page and the counts
+show in high contrast modes, the layout and the arrows turn around in right-to-left languages, and
+a long page name wraps in the phone menu's bar instead of being cut off.
+
+To upgrade:
+
+- The sidebar's wrapper is a `<div class="ui-sidebar">`, no longer an `<aside>`.
+- The shell's content has `id="ui-content"`. Put `<x-ui::skip-link />` first in the `<body>`.
+- Replace `<ul class="ui-rows">` with `<x-ui::rows>` or `<Rows>`, or add `role="list"` to it.
+
 ## v0.1.1 - 2026-12-24
 
 Adds the Jade accent, a bluer green than Forest. Nothing else changes.
