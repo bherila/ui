@@ -35,6 +35,8 @@ section lang="en"
     "Rose"
   i
     "Mono"
+  b
+    "English"
 section lang="es"
   a class="ui-skip-link" href="#ui-content"
     "Saltar al contenido principal"
@@ -72,6 +74,8 @@ section lang="es"
     "Rosa"
   i
     "Monocromo"
+  b
+    "Español"
 section lang="fr"
   a class="ui-skip-link" href="#ui-content"
     "Aller au contenu principal"
@@ -109,6 +113,8 @@ section lang="fr"
     "Rose"
   i
     "Monochrome"
+  b
+    "Français"
 section lang="zh-Hans"
   a class="ui-skip-link" href="#ui-content"
     "跳到主要内容"
@@ -146,6 +152,8 @@ section lang="zh-Hans"
     "玫瑰"
   i
     "单色"
+  b
+    "简体中文"
 section lang="zh-Hant"
   a class="ui-skip-link" href="#ui-content"
     "跳到主要內容"
@@ -183,3 +191,5 @@ section lang="zh-Hant"
     "玫瑰"
   i
     "單色"
+  b
+    "繁體中文"

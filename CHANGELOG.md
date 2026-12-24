@@ -10,7 +10,8 @@ React follows `<html lang>`. An English page has the same words as before.
 
 New: `Rows` for the list around `RowLink`, `SkipLink`, a count label that can be a function of the
 number, and in React `LocaleProvider`, `useLocale`, `matchLocale` and `accentLabel`. PHP has
-`BWH\Ui\Localization::match()`.
+`BWH\Ui\Localization::match()`. Both have `LANGUAGES`, the names for a language menu, and
+`bwh-ui/locale` has the parts that need no React.
 
 Accessibility: each group of links in the navigation has a name, the current page and the counts
 show in high contrast modes, the layout and the arrows turn around in right-to-left languages, and

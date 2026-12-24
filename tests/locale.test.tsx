@@ -3,7 +3,8 @@ import { hydrateRoot } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { accentLabel, Count, LocaleProvider, matchLocale, NavMenu } from '../react';
+import { accentLabel, Count, LANGUAGES, LocaleProvider, matchLocale, NavMenu, pageLocale } from '../react';
+import { messages } from '../react/messages';
 import matches from './fixtures/match-locale.json';
 
 afterEach(() => {
@@ -62,6 +63,16 @@ it('takes words that change with the number', () => {
 
 it.each(matches as [string, string[], string | null][])('matches %s against %s', (locale, available, expected) => {
   expect(matchLocale(locale, available)).toBe(expected);
+});
+
+it('has words for every language in the menu', () => {
+  expect(LANGUAGES.map(({ locale }) => locale.replace('-', '_'))).toEqual(Object.keys(messages));
+});
+
+it('is known outside React', () => {
+  expect(pageLocale()).toBe('en');
+  document.documentElement.lang = 'zh_hant';
+  expect(pageLocale()).toBe('zh-Hant');
 });
 
 it('names an accent in a language', () => {

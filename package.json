@@ -45,6 +45,16 @@
         "default": "./dist/nav-menu.cjs"
       }
     },
+    "./locale": {
+      "import": {
+        "types": "./dist/locale.d.ts",
+        "default": "./dist/locale.js"
+      },
+      "require": {
+        "types": "./dist/locale.d.cts",
+        "default": "./dist/locale.cjs"
+      }
+    },
     "./ui.css": "./css/ui.css",
     "./tailwind.css": "./css/tailwind.css",
     "./package.json": "./package.json"

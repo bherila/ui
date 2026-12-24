@@ -24,7 +24,7 @@ class ParityTest extends TestCase
                 BLADE],
             'rows' => ['rows', '<x-ui::rows label="Waiting"><x-ui::row-link href="/" label="Home" /></x-ui::rows>'],
             'every locale' => ['locales', <<<'BLADE'
-                @foreach (\BWH\Ui\Localization::LOCALES as $locale)
+                @foreach (\BWH\Ui\Localization::LANGUAGES as $locale => $name)
                   @php(app()->setLocale($locale))
                   <section lang="{{ str_replace('_', '-', $locale) }}">
                     <x-ui::skip-link />
@@ -32,6 +32,7 @@ class ParityTest extends TestCase
                     <x-ui::count :value="1234" />
                     <x-ui::count :value="1234567" />
                     @foreach (\BWH\Ui\Accent::cases() as $accent)<i>{{ $accent->label() }}</i>@endforeach
+                    <b>{{ $name }}</b>
                   </section>
                 @endforeach
                 BLADE],

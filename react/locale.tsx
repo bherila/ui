@@ -1,6 +1,7 @@
 import { createContext, type ReactNode, useContext, useSyncExternalStore } from 'react';
 
 import { type Accent } from './accents';
+import { canonical, matchLocale, pageLocale } from './match-locale';
 import { messages } from './messages';
 
 const LocaleContext = createContext<string | null>(null);
@@ -17,47 +18,15 @@ export function LocaleProvider({ locale, children }: LocaleProviderProps) {
 }
 
 const subscribe = () => () => {};
-const pageLocale = () => document.documentElement.lang;
 const serverLocale = () => 'en';
 
 /** The provider's locale, or else the page's own, which Laravel layouts set from the application's. */
 export function useLocale(): string {
   const page = useSyncExternalStore(subscribe, pageLocale, serverLocale);
-  return supported(useContext(LocaleContext) ?? page);
-}
-
-/** As a tag that Intl takes, since Laravel writes zh_Hant. English for an empty or malformed one. */
-function supported(locale: string): string {
-  try {
-    return Intl.getCanonicalLocales(locale.replaceAll('_', '-'))[0] ?? 'en';
-  } catch {
-    return 'en';
-  }
+  return canonical(useContext(LocaleContext) ?? page);
 }
 
 type Messages = Omit<(typeof messages)['en'], 'accents'>;
-
-/**
- * The one of an application's own languages to use for a locale, or null when none fits: the locale
- * itself, then a shorter form of it, such as fr for fr-CA. Chinese goes by script, so zh-TW and zh-HK
- * find zh-Hant, and zh and zh-SG find zh-Hans. BWH\Ui\Localization::match() has the same rules.
- */
-export function matchLocale<T extends string>(locale: string, available: readonly T[]): T | null {
-  const tag = (name: string) => name.replaceAll('_', '-').toLowerCase();
-  const wanted = tag(locale);
-  const parts = wanted.split('-');
-  const candidates = parts[0] !== 'zh'
-    ? parts.map((_, index) => parts.slice(0, parts.length - index).join('-'))
-    : parts.includes('hant') || (!parts.includes('hans') && parts.some((part) => ['tw', 'hk', 'mo'].includes(part)))
-      ? [wanted, 'zh-hant', 'zh-tw', 'zh']
-      : [wanted, 'zh-hans', 'zh-cn', 'zh'];
-
-  for (const candidate of candidates) {
-    const found = available.find((name) => tag(name) === candidate);
-    if (found !== undefined) return found;
-  }
-  return null;
-}
 
 const LOCALES = Object.keys(messages) as (keyof typeof messages)[];
 

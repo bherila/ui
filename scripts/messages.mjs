@@ -1,8 +1,8 @@
 // Writes the words in scripts/messages.json for both halves of the package:
 // resources/lang/{locale}/ui.php for Blade and react/messages.ts for React.
 // Locales are named as Laravel names them, such as zh_Hant, and listed in
-// BWH\Ui\Localization::LOCALES too. Every one needs every message, and "waiting"
-// has to read right after any number.
+// BWH\Ui\Localization::LANGUAGES and react/match-locale.ts too. Every one needs
+// every message, and "waiting" has to read right after any number.
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 

@@ -113,6 +113,9 @@ Traditional Chinese, `zh` and `zh_CN` have Simplified, and the rest have English
 use the same rules for its own languages, with `Localization::match($locale, ['en', 'fr'])` in PHP
 and `matchLocale(locale, ['en', 'fr'])` in React. `useLocale()` is the locale of the page.
 
+Code outside React has `matchLocale`, `pageLocale()` and `LANGUAGES` in `bwh-ui/locale`, which loads no
+components. `LANGUAGES` has each language's own name for a menu, as `Localization::LANGUAGES` does in PHP.
+
 - `count-label` can change with the number: `:count-label="fn ($count) => trans_choice('admin.waiting', $count)"`,
   or `countLabel={(count) => …}` in React.
 - An application can replace a word in `lang/vendor/ui/{locale}/ui.php`, or with a prop in React.
@@ -140,7 +143,7 @@ composer update && composer lint && composer test
   (`pnpm test -u`) and the Blade tests compare against it, so change both together.
 - `tests/accents.test.ts` checks every accent's text for 4.5:1 contrast, in light and dark.
 - To add a language or change a word, edit `scripts/messages.json` and run `pnpm messages`. A new
-  language also goes in `Localization::LOCALES`.
+  language also goes in `Localization::LANGUAGES` and `react/match-locale.ts`.
 - To add an icon, add its Lucide name to `scripts/icons.mjs` and run `pnpm icons`.
 
 [RELEASING.md](RELEASING.md) covers releases. Icons are from Lucide ([NOTICE.md](NOTICE.md)).

@@ -13,8 +13,14 @@ use NumberFormatter;
  */
 final class Localization
 {
-    /** The languages of resources/lang. */
-    public const LOCALES = ['en', 'es', 'fr', 'zh_Hans', 'zh_Hant'];
+    /** The languages of resources/lang and their own names, for a menu. LANGUAGES in React is the same list. */
+    public const LANGUAGES = [
+        'en' => 'English',
+        'es' => 'Español',
+        'fr' => 'Français',
+        'zh_Hans' => '简体中文',
+        'zh_Hant' => '繁體中文',
+    ];
 
     /**
      * The one of an application's own languages to use for a locale, or null when none fits: the
@@ -54,7 +60,7 @@ final class Localization
         $key = "ui::ui.{$key}";
         $locale = App::getLocale();
 
-        return Lang::get($key, [], Lang::hasForLocale($key, $locale) ? $locale : self::match($locale, self::LOCALES) ?? 'en');
+        return Lang::get($key, [], Lang::hasForLocale($key, $locale) ? $locale : self::match($locale, array_keys(self::LANGUAGES)) ?? 'en');
     }
 
     /** Without the intl extension, every number is written as in English. */
