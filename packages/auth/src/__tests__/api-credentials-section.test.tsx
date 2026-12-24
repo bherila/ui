@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { ApiCredentialsSection, describeDuration, type ApiCredentialIndex } from '../api-credentials-section';
@@ -336,6 +336,32 @@ describe('ApiCredentialsSection', () => {
 
     expect(screen.queryByText('Old context')).toBeNull();
     expect(screen.getByText('New context')).toBeTruthy();
+  });
+
+  it('drops the secrets of an account that is no longer shown, but keeps them for a new CSRF token', async () => {
+    const pending: Array<(response: Response) => void> = [];
+    vi.stubGlobal('fetch', vi.fn(async (_url: string, init?: RequestInit) => (
+      init?.method === 'POST' ? new Promise<Response>((resolve) => { pending.push(resolve); }) : json(200, { data: index() })
+    )));
+    const create = async () => {
+      fireEvent.change(await screen.findByLabelText('Token name'), { target: { value: 'Connector' } });
+      fireEvent.click(screen.getAllByLabelText(/items:read/)[0]);
+      fireEvent.click(screen.getByRole('button', { name: 'Create API token' }));
+      await waitFor(() => expect(pending).toHaveLength(1));
+      return pending.pop()!;
+    };
+    const { rerender } = render(<ApiCredentialsSection indexUrl="/a" csrfToken="1" components={components} />);
+    (await create())(json(201, { data: { kind: 'token', name: 'First', token: 'secret-a' } }));
+    await screen.findByText('secret-a');
+    rerender(<ApiCredentialsSection indexUrl="/a" csrfToken="2" components={components} />);
+    const late = await create();
+    screen.getByText('secret-a');
+
+    rerender(<ApiCredentialsSection indexUrl="/b" csrfToken="2" components={components} />);
+    expect(screen.queryByText('secret-a')).toBeNull();
+    await act(async () => late(json(201, { data: { kind: 'token', name: 'Late', token: 'secret-late' } })));
+    await screen.findByLabelText('Token name');
+    expect(screen.queryByText('secret-late')).toBeNull();
   });
 
   it('never reports a copy that did not happen', async () => {

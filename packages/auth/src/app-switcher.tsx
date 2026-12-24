@@ -2,6 +2,8 @@ import * as React from 'react';
 import { ArrowUpRight, LayoutGrid, UserRound } from 'lucide-react';
 
 import { resolveAuthButtonComponent } from './components';
+import { useMessages } from './locale';
+import { appSwitcherMessages, type AppSwitcherCopy } from './messages/app-switcher';
 import { relyingApplicationsFrom, type RelyingApplication } from './relying-applications';
 import type { AuthButtonComponentInput } from './types';
 
@@ -25,7 +27,8 @@ export interface AppSwitcherProps {
   className?: string;
   /** Override the configured artwork and fallback glyph. */
   renderIcon?: (application: RelyingApplication) => React.ReactNode;
-  copy?: Partial<{ trigger: string; title: string; all: string; account: string }>;
+  /** Replaces any of the texts, which otherwise follow the page's language. */
+  copy?: Partial<AppSwitcherCopy>;
 }
 
 function providerLinks({ providerUrl, launcherPath = '/applications', accountPath = '/settings' }: AppSwitcherConfig) {
@@ -109,7 +112,7 @@ function SwitcherPanel({
   artwork: AppSwitcherConfig['artwork'];
 }) {
   const { Button } = resolveAuthButtonComponent(components);
-  const text = { trigger: 'Switch apps', title: 'Your applications', all: 'All applications', account: 'Account and security', ...copy };
+  const { text } = useMessages(appSwitcherMessages, copy);
   const panelId = React.useId();
   const root = React.useRef<HTMLDivElement>(null);
   const [open, setOpen] = React.useState(false);

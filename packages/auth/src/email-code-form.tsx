@@ -2,9 +2,11 @@ import * as React from 'react';
 
 import { defaultRateLimitMessage, errorMessage, safeRedirectUrl, sendForm } from './auth-request';
 import { resolveAuthComponents } from './components';
+import { useMessages } from './locale';
+import { emailCodeMessages } from './messages/forms';
 import type { AuthComponentInput, AuthFormMethod, AuthJsonResponse } from './types';
 
-/** Overridable copy shared by `EmailCodeForm` and `TwoFactorForm`. */
+/** Overridable copy shared by `EmailCodeForm` and `TwoFactorForm`. Each otherwise follows the page's language. */
 export interface EmailCodeFormCopy {
   title?: React.ReactNode;
   /** Defaults to "Enter the N-digit code sent to your email address." */
@@ -16,6 +18,9 @@ export interface EmailCodeFormCopy {
   resendingLabel?: React.ReactNode;
   /** Shown after a resend when the server's response carries no `message`. */
   resentMessage?: string;
+  /** Passed to `onError` when the server did not say why. */
+  failedMessage?: string;
+  resendFailedMessage?: string;
 }
 
 /** What the `actions` render function receives, for app-specific actions below the form. */
@@ -87,20 +92,24 @@ export function EmailCodeForm({
   hideResend = false,
   testCodeHint,
   actions,
-  rateLimitMessage = defaultRateLimitMessage,
+  rateLimitMessage,
   onSubmitStart,
   onSuccess,
   onError,
   onResend,
-  title = 'Enter your verification code',
+  title,
   description,
-  codeLabel = 'Verification Code',
-  submitLabel = 'Verify Code',
-  submittingLabel = 'Verifying...',
-  resendLabel = 'Send a new code',
-  resendingLabel = 'Sending...',
-  resentMessage = 'A new verification code has been sent.',
+  codeLabel,
+  submitLabel,
+  submittingLabel,
+  resendLabel,
+  resendingLabel,
+  resentMessage,
+  failedMessage,
+  resendFailedMessage,
 }: EmailCodeFormProps) {
+  const { locale, text } = useMessages(emailCodeMessages);
+  const explainRateLimit = rateLimitMessage === undefined ? (seconds: number | null) => defaultRateLimitMessage(seconds, locale) : rateLimitMessage;
   const { Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Input, Label } = resolveAuthComponents(components);
   const [code, setCode] = React.useState('');
   const [loading, setLoading] = React.useState(false);
@@ -121,7 +130,7 @@ export function EmailCodeForm({
 
     try {
       const trimmed = code.trim();
-      const result = await sendForm(submitUrl, buildSubmitBody ? buildSubmitBody(trimmed) : { code: trimmed }, csrfToken, method);
+      const result = await sendForm(submitUrl, buildSubmitBody ? buildSubmitBody(trimmed) : { code: trimmed }, csrfToken, method, locale);
       onSuccess?.(result);
       if (!onSuccess) {
         const redirect = safeRedirectUrl(result.redirect);
@@ -129,7 +138,7 @@ export function EmailCodeForm({
       }
     } catch (error: unknown) {
       setCode('');
-      onError?.(errorMessage(error, 'Verification failed', rateLimitMessage));
+      onError?.(errorMessage(error, failedMessage ?? text.failed, explainRateLimit));
     } finally {
       submitting.current = false;
       setLoading(false);
@@ -143,11 +152,11 @@ export function EmailCodeForm({
     setMessage('');
 
     try {
-      const result = await sendForm(resendUrl, buildResendBody ? buildResendBody() : {}, csrfToken);
+      const result = await sendForm(resendUrl, buildResendBody ? buildResendBody() : {}, csrfToken, 'POST', locale);
       onResend?.(result);
-      setMessage(typeof result.message === 'string' && result.message !== '' ? result.message : resentMessage);
+      setMessage(typeof result.message === 'string' && result.message !== '' ? result.message : resentMessage ?? text.resent);
     } catch (error: unknown) {
-      onError?.(errorMessage(error, 'Could not resend verification code', rateLimitMessage));
+      onError?.(errorMessage(error, resendFailedMessage ?? text.resendFailed, explainRateLimit));
     } finally {
       resendInFlight.current = false;
       setResending(false);
@@ -157,7 +166,7 @@ export function EmailCodeForm({
   const form = (
     <form className="space-y-4" onSubmit={(event) => void onSubmit(event)}>
       <div className="space-y-1">
-        <Label htmlFor={inputId}>{codeLabel}</Label>
+        <Label htmlFor={inputId}>{codeLabel ?? text.code}</Label>
         <Input
           id={inputId}
           type="text"
@@ -170,7 +179,7 @@ export function EmailCodeForm({
           onChange={(event) => setCode(event.target.value.replace(/\D/g, ''))}
         />
       </div>
-      <Button type="submit" className="w-full" disabled={loading || code.length !== codeLength}>{loading ? submittingLabel : submitLabel}</Button>
+      <Button type="submit" className="w-full" disabled={loading || code.length !== codeLength}>{loading ? submittingLabel ?? text.submitting : submitLabel ?? text.submit}</Button>
     </form>
   );
 
@@ -180,7 +189,7 @@ export function EmailCodeForm({
     <div className="mt-4 space-y-2 text-sm">
       {resendUrl && !hideResend ? (
         <Button type="button" variant="outline" className="w-full" disabled={resending} onClick={() => void resend()}>
-          {resending ? resendingLabel : resendLabel}
+          {resending ? resendingLabel ?? text.resending : resendLabel ?? text.resend}
         </Button>
       ) : null}
       {renderedActions}
@@ -203,8 +212,8 @@ export function EmailCodeForm({
     <Card>
       <CardHeader>
         {header}
-        <CardTitle>{title}</CardTitle>
-        <CardDescription>{description ?? `Enter the ${codeLength}-digit code sent to your email address.`}</CardDescription>
+        <CardTitle>{title === undefined ? text.title : title}</CardTitle>
+        <CardDescription>{description ?? text.description(codeLength)}</CardDescription>
       </CardHeader>
       <CardContent>
         {form}

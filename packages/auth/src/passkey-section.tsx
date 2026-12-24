@@ -5,6 +5,8 @@ import { flushSync } from 'react-dom';
 import { throwIfAborted } from './abort-utils';
 import { resolveAuthComponents } from './components';
 import { isFocusLost } from './focus';
+import { dateLocale, useMessages } from './locale';
+import { passkeySectionMessages, type PasskeySectionCopy } from './messages/passkey-section';
 import type { AuthComponentInput, AuthEndpointConfig, Passkey } from './types';
 import { confirmPasskey, confirmPasswordForPasskey, FreshSignInRequiredError, getCsrfToken, getDefaultPasskeyName, isAbortError, PasswordConfirmationRequiredError, registerPasskey as createPasskey } from './webauthn-utils';
 
@@ -18,7 +20,7 @@ type PasskeyAction = { kind: 'register' } | Removal;
 export interface PasskeySignInAgain {
   /** Where the link goes, for example `/login?return_to=%2Fsettings`. */
   href: string;
-  /** Link text. Default: "Sign in again". */
+  /** Link text. Default: "Sign in again", in the page's language. */
   label?: string;
   /**
    * Notice shown above the link. Default: "Adding a passkey needs a recent sign-in. You will
@@ -41,15 +43,16 @@ export interface PasskeySectionProps {
   signInAgain?: PasskeySignInAgain;
   /** Disables adding and removing passkeys. The list still loads. */
   disabled?: boolean;
+  /** Replaces any of the texts, which otherwise follow the page's language. */
+  copy?: Partial<PasskeySectionCopy>;
 }
 
-const defaultSignInAgainLabel = 'Sign in again';
-
-function defaultSignInAgainMessage(kind: PasskeyAction['kind']): string {
-  return `${kind === 'remove' ? 'Removing' : 'Adding'} a passkey needs a recent sign-in. You will come straight back here.`;
-}
-
-export function PasskeySection({ endpoints = {}, components, onSuccess, onError, signInAgain, disabled = false }: PasskeySectionProps) {
+export function PasskeySection({ endpoints = {}, components, onSuccess, onError, signInAgain, disabled = false, copy }: PasskeySectionProps) {
+  const { locale, text } = useMessages(passkeySectionMessages, copy);
+  // Read through a ref, so that an inline `copy` or `onError` does not load the list again. An
+  // `onError` that renders its parent would otherwise repeat a failing request without end.
+  const reportLoadFailure = React.useRef(() => {});
+  reportLoadFailure.current = () => onError?.('passkeys', text.loadFailed);
   const { Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Input, Label } = resolveAuthComponents(components);
   const [passkeys, setPasskeys] = React.useState<Passkey[]>([]);
   const [loading, setLoading] = React.useState(true);
@@ -112,18 +115,18 @@ export function PasskeySection({ endpoints = {}, components, onSuccess, onError,
         setPasskeys(await res.json());
       }
     } catch {
-      onError?.('passkeys', 'Failed to load passkeys');
+      reportLoadFailure.current();
     } finally {
       setLoading(false);
     }
-  }, [listUrl, onError]);
+  }, [listUrl]);
 
   React.useEffect(() => {
     void fetchPasskeys();
   }, [fetchPasskeys]);
 
   function showSignInAgain(kind: PasskeyAction['kind'], serverMessage?: string | null) {
-    setSignInNotice(serverMessage || signInAgain?.message || defaultSignInAgainMessage(kind));
+    setSignInNotice(serverMessage || signInAgain?.message || (kind === 'remove' ? text.signInAgainToRemove : text.signInAgainToAdd));
   }
 
   async function runAction(action: PasskeyAction, method?: 'password' | 'passkey', activated?: HTMLElement) {
@@ -140,8 +143,8 @@ export function PasskeySection({ endpoints = {}, components, onSuccess, onError,
     setBusy(action.kind);
 
     try {
-      if (method === 'password') await confirmPasswordForPasskey({ password: submittedPassword, endpoints, signal: controller.signal });
-      if (method === 'passkey') await confirmPasskey({ endpoints, signal: controller.signal });
+      if (method === 'password') await confirmPasswordForPasskey({ password: submittedPassword, endpoints, signal: controller.signal, locale });
+      if (method === 'passkey') await confirmPasskey({ endpoints, signal: controller.signal, locale });
       throwIfAborted(controller.signal);
       if (action.kind === 'remove') {
         setPending(null);
@@ -149,13 +152,13 @@ export function PasskeySection({ endpoints = {}, components, onSuccess, onError,
         return;
       }
 
-      const name = pendingName || getDefaultPasskeyName();
+      const name = pendingName || getDefaultPasskeyName(locale);
       flushSync(() => setPendingName(name));
-      await createPasskey({ endpoints: { ...endpoints, passkeyRegisterOptions: registerOptionsUrl, passkeyRegister: registerUrl }, name, signal: controller.signal });
+      await createPasskey({ endpoints: { ...endpoints, passkeyRegisterOptions: registerOptionsUrl, passkeyRegister: registerUrl }, name, signal: controller.signal, locale });
       throwIfAborted(controller.signal);
       setPending(null);
       setPendingName('');
-      onSuccess?.('Passkey registered successfully.');
+      onSuccess?.(text.added);
       await fetchPasskeys();
     } catch (caughtError: unknown) {
       if (!controller.signal.aborted && !isAbortError(caughtError)) {
@@ -164,9 +167,9 @@ export function PasskeySection({ endpoints = {}, components, onSuccess, onError,
           showSignInAgain(action.kind, caughtError instanceof FreshSignInRequiredError ? caughtError.serverMessage : null);
         } else if (caughtError instanceof PasswordConfirmationRequiredError) {
           setPending(action);
-          if (method) setConfirmationError('Confirmation is still required. Try again or sign in again.');
+          if (method) setConfirmationError(text.confirmAgain);
         } else {
-          const message = caughtError instanceof Error ? caughtError.message : 'Passkey registration failed';
+          const message = caughtError instanceof Error ? caughtError.message : text.addFailed;
           if (method) setConfirmationError(message);
           onError?.('passkeys', message);
         }
@@ -211,14 +214,14 @@ export function PasskeySection({ endpoints = {}, components, onSuccess, onError,
       }
       if (!res.ok) throw new Error('Delete failed');
     } catch {
-      if (!signal.aborted) onError?.('passkeys', 'Failed to delete passkey');
+      if (!signal.aborted) onError?.('passkeys', text.deleteFailed);
       return;
     }
 
     throwIfAborted(signal);
     restoreFocus.current = true;
     setPasskeys((current) => current.filter((item) => item.id !== action.passkey.id));
-    onSuccess?.('Passkey removed.');
+    onSuccess?.(text.removed);
   }
 
   const isWebAuthnSupported = typeof window !== 'undefined' && !!window.PublicKeyCredential;
@@ -228,26 +231,26 @@ export function PasskeySection({ endpoints = {}, components, onSuccess, onError,
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <Key aria-hidden="true" className="h-5 w-5" />
-          Passkeys
+          {text.title}
         </CardTitle>
-        <CardDescription>Manage passkeys for passwordless login.</CardDescription>
+        <CardDescription>{text.description}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        {!isWebAuthnSupported ? <p className="text-sm text-muted-foreground">Your browser does not support passkeys.</p> : null}
+        {!isWebAuthnSupported ? <p className="text-sm text-muted-foreground">{text.unsupported}</p> : null}
 
         {loading ? (
-          <p className="text-sm text-muted-foreground">Loading passkeys...</p>
+          <p className="text-sm text-muted-foreground">{text.loading}</p>
         ) : passkeys.length === 0 ? (
-          <p ref={list} tabIndex={-1} className="text-sm text-muted-foreground">No passkeys registered yet.</p>
+          <p ref={list} tabIndex={-1} className="text-sm text-muted-foreground">{text.empty}</p>
         ) : (
-          <div ref={list} tabIndex={-1} role="list" aria-label="Passkeys" className="divide-y rounded-md border">
+          <div ref={list} tabIndex={-1} role="list" aria-label={text.title} className="divide-y rounded-md border">
             {passkeys.map((passkey) => (
               <div key={passkey.id} role="listitem" className="flex items-center justify-between gap-3 p-3">
                 <div>
                   <div className="font-medium">{passkey.name}</div>
-                  <div className="text-sm text-muted-foreground">{new Date(passkey.created_at).toLocaleDateString()}</div>
+                  <div className="text-sm text-muted-foreground">{new Date(passkey.created_at).toLocaleDateString(dateLocale(locale))}</div>
                 </div>
-                <Button type="button" variant="ghost" size="icon" aria-label={`Delete passkey “${passkey.name}”`} disabled={disabled || !!busy || !!pending} onClick={(event) => void runAction({ kind: 'remove', passkey, url: deleteUrl(passkey.id) }, undefined, event.currentTarget)}>
+                <Button type="button" variant="ghost" size="icon" aria-label={text.deleteLabel(passkey.name)} disabled={disabled || !!busy || !!pending} onClick={(event) => void runAction({ kind: 'remove', passkey, url: deleteUrl(passkey.id) }, undefined, event.currentTarget)}>
                   <Trash2 aria-hidden="true" />
                 </Button>
               </div>
@@ -258,12 +261,12 @@ export function PasskeySection({ endpoints = {}, components, onSuccess, onError,
         {isWebAuthnSupported ? (
           <div className="flex flex-col gap-2 sm:flex-row">
             <div className="flex-1 space-y-1">
-              <Label htmlFor="passkey-name">Passkey name</Label>
-              <Input id="passkey-name" value={pendingName} disabled={disabled} onChange={(event) => setPendingName(event.target.value)} placeholder={getDefaultPasskeyName()} />
+              <Label htmlFor="passkey-name">{text.nameLabel}</Label>
+              <Input id="passkey-name" value={pendingName} disabled={disabled} onChange={(event) => setPendingName(event.target.value)} placeholder={getDefaultPasskeyName(locale)} />
             </div>
             <Button type="button" className="self-end" variant="outline" disabled={disabled || !!busy || !!pending} onClick={(event) => void runAction({ kind: 'register' }, undefined, event.currentTarget)}>
               <Plus aria-hidden="true" />
-              {busy === 'register' ? 'Registering...' : 'Add Passkey'}
+              {busy === 'register' ? text.adding : text.add}
             </Button>
           </div>
         ) : null}
@@ -272,23 +275,23 @@ export function PasskeySection({ endpoints = {}, components, onSuccess, onError,
             {signInNotice ? (
               <>
                 <p className="text-sm">{signInNotice}</p>
-                <a href={signInAgain.href} className="text-sm font-medium underline underline-offset-4">{signInAgain.label || defaultSignInAgainLabel}</a>
+                <a href={signInAgain.href} className="text-sm font-medium underline underline-offset-4">{signInAgain.label || text.signInAgain}</a>
               </>
             ) : null}
           </div>
         ) : null}
         {pending ? (
-          <div ref={confirmation} tabIndex={-1} role="group" aria-label="Confirm your identity" aria-describedby={confirmationTextId} className="space-y-3">
-            <p id={confirmationTextId}>Confirm your identity to {pending.kind === 'remove' ? `remove “${pending.passkey.name}”` : 'add a passkey'}. Use your password or an existing passkey.</p>
+          <div ref={confirmation} tabIndex={-1} role="group" aria-label={text.confirmTitle} aria-describedby={confirmationTextId} className="space-y-3">
+            <p id={confirmationTextId}>{pending.kind === 'remove' ? text.confirmToRemove(pending.passkey.name) : text.confirmToAdd}</p>
             <div className="space-y-1">
-              <Label htmlFor={passwordId}>Current password</Label>
+              <Label htmlFor={passwordId}>{text.currentPassword}</Label>
               <Input id={passwordId} type="password" autoComplete="current-password" value={password} disabled={disabled || !!busy} onChange={(event) => setPassword(event.target.value)} />
             </div>
             {confirmationError ? <p role="alert">{confirmationError}</p> : null}
             <div className="flex flex-wrap gap-2">
-              <Button type="button" disabled={disabled || !!busy || password.length === 0} onClick={() => void runAction(pending, 'password')}>Confirm password and continue</Button>
-              <Button type="button" variant="outline" disabled={disabled || !!busy} onClick={() => void runAction(pending, 'passkey')}>Use existing passkey</Button>
-              <Button type="button" variant="ghost" onClick={cancelConfirmation}>Cancel</Button>
+              <Button type="button" disabled={disabled || !!busy || password.length === 0} onClick={() => void runAction(pending, 'password')}>{text.confirmWithPassword}</Button>
+              <Button type="button" variant="outline" disabled={disabled || !!busy} onClick={() => void runAction(pending, 'passkey')}>{text.confirmWithPasskey}</Button>
+              <Button type="button" variant="ghost" onClick={cancelConfirmation}>{text.cancel}</Button>
             </div>
           </div>
         ) : null}

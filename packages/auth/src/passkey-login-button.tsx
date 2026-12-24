@@ -2,6 +2,8 @@ import { KeyRound } from 'lucide-react';
 import * as React from 'react';
 
 import { resolveAuthButtonComponent } from './components';
+import { useMessages } from './locale';
+import { passkeyLoginMessages, type PasskeyLoginButtonCopy } from './messages/passkey-section';
 import { PasskeyAuthenticationContext, usePasskeyAuthentication } from './passkey-authentication';
 import type { AuthButtonComponentInput, AuthEndpointConfig, AuthJsonResponse } from './types';
 import { isAbortError } from './webauthn-utils';
@@ -14,9 +16,12 @@ interface PasskeyLoginButtonProps {
   remember?: boolean | (() => boolean);
   onSuccess?: (redirectUrl: string, result: AuthJsonResponse) => void;
   onError?: (message: string) => void;
+  /** Replaces any of the texts, which otherwise follow the page's language. */
+  copy?: Partial<PasskeyLoginButtonCopy>;
 }
 
-export function PasskeyLoginButton({ endpoints = {}, components, className, disabled = false, remember, onSuccess, onError }: PasskeyLoginButtonProps) {
+export function PasskeyLoginButton({ endpoints = {}, components, className, disabled = false, remember, onSuccess, onError, copy }: PasskeyLoginButtonProps) {
+  const { locale, text } = useMessages(passkeyLoginMessages, copy);
   const { Button } = resolveAuthButtonComponent(components);
   const [loading, setLoading] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
@@ -45,6 +50,7 @@ export function PasskeyLoginButton({ endpoints = {}, components, className, disa
     try {
       const { redirectUrl, result } = await authentication.authenticate({
         endpoints,
+        locale,
         remember: () => {
           const choice = callbacks.current.remember;
           return typeof choice === 'function' ? choice() : choice ?? false;
@@ -61,7 +67,7 @@ export function PasskeyLoginButton({ endpoints = {}, components, className, disa
         return;
       }
 
-      const message = caughtError instanceof Error ? caughtError.message : 'Passkey login failed';
+      const message = caughtError instanceof Error ? caughtError.message : text.failed;
       if (callbacks.current.onError) callbacks.current.onError(message);
       else setError(message);
     } finally {
@@ -79,7 +85,7 @@ export function PasskeyLoginButton({ endpoints = {}, components, className, disa
       {error ? <p role="alert" className="mb-2 text-sm text-destructive">{error}</p> : null}
       <Button type="button" variant="outline" className="w-full" disabled={disabled || loading} onClick={handlePasskeyLogin}>
         <KeyRound aria-hidden="true" />
-        {loading ? 'Verifying...' : 'Sign in with Passkey'}
+        {loading ? text.verifying : text.signIn}
       </Button>
     </div>
   );

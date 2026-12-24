@@ -1,5 +1,7 @@
 import * as React from 'react';
 
+import { useMessages } from './locale';
+import { browserHelpMessages, type AuthBrowserHelpActionsCopy } from './messages/browser-help';
 import type { AuthComponentSet } from './types';
 
 /**
@@ -157,41 +159,13 @@ export interface AuthBrowserHelpProps {
   ignore?: AuthBrowserIssueKind[];
   /** Replace the title and/or body for a kind. */
   messages?: Partial<Record<AuthBrowserIssueKind, AuthBrowserHelpCopy>>;
+  /** Replaces the buttons' texts. All texts otherwise follow the page's language. */
+  copy?: Partial<AuthBrowserHelpActionsCopy>;
   /** The address offered by "Copy link" and "Open in a new tab". Defaults to the current page. */
   url?: string;
   className?: string;
   /** Called once detection has run (also with an empty list), e.g. to hold back an auto-submit. */
   onDetect?: (issues: AuthBrowserIssue[]) => void;
-}
-
-function defaultCopy(issue: AuthBrowserIssue): Required<AuthBrowserHelpCopy> {
-  switch (issue.kind) {
-    case 'automated':
-      return {
-        title: 'This page was opened automatically',
-        body: 'Email security scanners and link previews can open sign-in links before you do, which may use them up. If your link no longer works, request a new one and open it yourself.',
-      };
-    case 'framed':
-      return {
-        title: 'This page is shown inside another page',
-        body: 'Signing in may not work in a preview or embedded view. Open this page in its own browser tab.',
-      };
-    case 'in-app-browser':
-      return {
-        title: issue.app ? `You are using ${issue.app}'s built-in browser` : 'You are using an in-app browser',
-        body: 'Signing in may not work here, and you may not stay signed in. Open this page in your usual browser: use the app\'s menu and choose to open in the browser, or copy the link and paste it there.',
-      };
-    case 'cookies-disabled':
-      return {
-        title: 'Cookies are blocked',
-        body: 'Signing in needs cookies for this site. Allow cookies in your browser settings, then reload this page.',
-      };
-    case 'storage-unavailable':
-      return {
-        title: 'This browser is blocking site storage',
-        body: 'Some sign-in steps may not work in a private or restricted window. If you have trouble, try a regular browser window.',
-      };
-  }
 }
 
 /**
@@ -200,9 +174,10 @@ function defaultCopy(issue: AuthBrowserIssue): Required<AuthBrowserHelpCopy> {
  * Detection runs after mount, so server rendering and the first client render show
  * nothing and hydrate identically. Nothing renders when no issue applies.
  */
-export function AuthBrowserHelp({ components, issues: givenIssues, environment, ignore = [], messages = {}, url, className, onDetect }: AuthBrowserHelpProps) {
+export function AuthBrowserHelp({ components, issues: givenIssues, environment, ignore = [], messages = {}, copy, url, className, onDetect }: AuthBrowserHelpProps) {
   if (!components?.Button) throw new Error('bwh-auth requires an injected Button component');
   const { Button, Alert } = components;
+  const { text } = useMessages(browserHelpMessages, copy);
   const [detected, setDetected] = React.useState<AuthBrowserIssue[]>([]);
   const [copyState, setCopyState] = React.useState<'idle' | 'copied' | 'failed'>('idle');
   const onDetectRef = React.useRef(onDetect);
@@ -233,27 +208,37 @@ export function AuthBrowserHelp({ components, issues: givenIssues, environment, 
     }
   }
 
+  function guidance(issue: AuthBrowserIssue): Required<AuthBrowserHelpCopy> {
+    switch (issue.kind) {
+      case 'automated': return text.automated;
+      case 'framed': return text.framed;
+      case 'in-app-browser': return text.inApp(issue.app);
+      case 'cookies-disabled': return text.cookies;
+      case 'storage-unavailable': return text.storage;
+    }
+  }
+
   function action(issue: AuthBrowserIssue): React.ReactNode {
     switch (issue.kind) {
       case 'framed':
         return (
           <Button type="button" variant="outline" size="sm" onClick={() => window.open(targetUrl(), '_blank', 'noopener,noreferrer')}>
-            Open in a new tab
+            {text.openInTab}
           </Button>
         );
       case 'in-app-browser':
         return (
           <>
             <Button type="button" variant="outline" size="sm" onClick={() => void copyLink()}>
-              {copyState === 'copied' ? 'Link copied' : 'Copy link'}
+              {copyState === 'copied' ? text.linkCopied : text.copyLink}
             </Button>
-            {copyState === 'failed' ? <p className="text-sm">Copying was blocked. Copy the address from the address bar instead.</p> : null}
+            {copyState === 'failed' ? <p className="text-sm">{text.copyBlocked}</p> : null}
           </>
         );
       case 'cookies-disabled':
         return (
           <Button type="button" variant="outline" size="sm" onClick={() => window.location.reload()}>
-            Reload
+            {text.reload}
           </Button>
         );
       default:
@@ -264,13 +249,14 @@ export function AuthBrowserHelp({ components, issues: givenIssues, environment, 
   return (
     <div className={className ?? 'space-y-3'} data-auth-browser-help="">
       {shown.map((issue) => {
-        const fallback = defaultCopy(issue);
+        const fallback = guidance(issue);
         const override = messages[issue.kind];
-        const copy = { title: override?.title ?? fallback.title, body: override?.body ?? fallback.body };
+        const title = override?.title ?? fallback.title;
+        const body = override?.body ?? fallback.body;
         const content = (
           <div className="space-y-2">
-            <p className="font-medium">{copy.title}</p>
-            <p className="text-sm">{copy.body}</p>
+            <p className="font-medium">{title}</p>
+            <p className="text-sm">{body}</p>
             {action(issue)}
           </div>
         );

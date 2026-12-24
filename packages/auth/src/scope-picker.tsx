@@ -3,6 +3,8 @@ import * as React from 'react';
 
 import type { ApiCredentialScope } from './api-credentials-section';
 import { resolveAuthComponents } from './components';
+import { useMessages } from './locale';
+import { scopePickerMessages, type ScopePickerCopy } from './messages/scope-picker';
 import {
   closeImplications,
   inCatalogOrder,
@@ -43,6 +45,8 @@ export interface ScopePickerProps {
   selected: string[];
   onChange: (next: string[]) => void;
   components: AuthComponentInput;
+  /** Replaces any of the texts, which otherwise follow the page's language. */
+  copy?: Partial<ScopePickerCopy>;
 }
 
 interface ResolvedGroup {
@@ -53,8 +57,8 @@ interface ResolvedGroup {
   scopes: ApiCredentialScope[];
 }
 
-/** Groups limited to offered scopes (first group wins), with the leftovers collected in a final "Other" group. */
-function resolveGroups(scopes: ApiCredentialScope[], groups: ApiCredentialScopeGroup[] | undefined): ResolvedGroup[] | null {
+/** Groups limited to offered scopes (first group wins), with the leftovers collected in a final group. */
+function resolveGroups(scopes: ApiCredentialScope[], groups: ApiCredentialScopeGroup[] | undefined, other: string): ResolvedGroup[] | null {
   if (!Array.isArray(groups) || groups.length === 0) {
     return null;
   }
@@ -76,7 +80,7 @@ function resolveGroups(scopes: ApiCredentialScope[], groups: ApiCredentialScopeG
   }
   const rest = scopes.filter((scope) => !placed.has(scope.id));
   if (rest.length > 0) {
-    resolved.push({ id: 'other', label: 'Other permissions', description: null, sensitive: false, scopes: rest });
+    resolved.push({ id: 'other', label: other, description: null, sensitive: false, scopes: rest });
   }
 
   return resolved.length > 0 ? resolved : null;
@@ -105,14 +109,15 @@ const gridStyle: React.CSSProperties = {
 };
 const boxStyle: React.CSSProperties = { margin: 0, minWidth: 0, border: '1px solid rgba(128, 128, 128, 0.35)', borderRadius: 10, padding: '0.25rem 1rem 0.75rem' };
 
-export function ScopePicker({ idPrefix, scopes, groups, presets, implications, selected, onChange, components }: ScopePickerProps) {
+export function ScopePicker({ idPrefix, scopes, groups, presets, implications, selected, onChange, components, copy }: ScopePickerProps) {
+  const { text } = useMessages(scopePickerMessages, copy);
   const { Checkbox, Button, Badge, Alert } = resolveAuthComponents(components);
   const [open, setOpen] = React.useState<Record<string, boolean>>({});
   const notes = React.useId();
 
   const catalog = React.useMemo(() => scopes.map((scope) => scope.id), [scopes]);
   const closed = React.useMemo(() => closeImplications(restrictImplications(implications, new Set(catalog))), [implications, catalog]);
-  const layout = React.useMemo(() => resolveGroups(scopes, groups), [scopes, groups]);
+  const layout = React.useMemo(() => resolveGroups(scopes, groups, text.otherPermissions), [scopes, groups, text.otherPermissions]);
   const offeredPresets = React.useMemo(
     () => (presets ?? []).filter((preset) => preset.scopes.length > 0 && preset.scopes.every((id) => catalog.includes(id))),
     [presets, catalog],
@@ -162,7 +167,7 @@ export function ScopePicker({ idPrefix, scopes, groups, presets, implications, s
       <div key={scope.id} style={{ minWidth: 0 }}>
         {row}
         <small id={noteId} style={{ ...mutedStyle, display: 'block', paddingLeft: grouped ? 26 : 0, overflowWrap: 'anywhere' }}>
-          needed by {needers.join(', ')}
+          {text.neededBy(needers.join(', '))}
         </small>
       </div>
     );
@@ -171,7 +176,7 @@ export function ScopePicker({ idPrefix, scopes, groups, presets, implications, s
   if (layout === null) {
     return (
       <fieldset style={{ display: 'grid', gap: '0.25rem', border: 0, padding: 0, minWidth: 0, overflowWrap: 'anywhere' }}>
-        <legend>Permissions</legend>
+        <legend>{text.permissions}</legend>
         {scopes.map((scope) => renderRow(scope, false))}
       </fieldset>
     );
@@ -185,12 +190,12 @@ export function ScopePicker({ idPrefix, scopes, groups, presets, implications, s
   return (
     <div style={{ display: 'grid', gap: '1rem', minWidth: 0, overflowWrap: 'anywhere' }}>
       <div style={{ display: 'grid', gap: '0.25rem', minWidth: 0, overflowWrap: 'anywhere' }}>
-        <strong>Permissions</strong>
-        {offeredPresets.length > 0 && <span style={mutedStyle}>Start from a preset, then adjust any permission below. The credential stores exactly the permissions you tick.</span>}
+        <strong>{text.permissions}</strong>
+        {offeredPresets.length > 0 && <span style={mutedStyle}>{text.presetsHelp}</span>}
       </div>
       {offeredPresets.length > 0 && (
         <div style={{ display: 'grid', gap: '0.625rem', minWidth: 0 }}>
-          <div role="group" aria-label="Presets" style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
+          <div role="group" aria-label={text.presets} style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
             {offeredPresets.map((preset) => {
               const isPressed = pressed?.id === preset.id;
 
@@ -209,7 +214,7 @@ export function ScopePicker({ idPrefix, scopes, groups, presets, implications, s
             })}
           </div>
           <p aria-live="polite" style={{ margin: 0, ...mutedStyle, overflowWrap: 'anywhere' }}>
-            {pressed ? pressed.description : 'Custom selection. Pick a preset to replace it, or keep adjusting below.'}
+            {pressed ? pressed.description : text.customSelection}
           </p>
         </div>
       )}
@@ -236,7 +241,7 @@ export function ScopePicker({ idPrefix, scopes, groups, presets, implications, s
           <fieldset key={group.id} style={{ ...boxStyle, display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: '0.375rem', paddingBottom: '0.875rem' }}>
             <legend style={{ padding: '0 0.375rem', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '0.5rem', maxWidth: '100%', minWidth: 0 }}>
               <span style={{ overflowWrap: 'anywhere' }}>{group.label}</span>
-              <Chip style={{ fontSize: 12, fontWeight: 500, border: '1px solid currentColor', borderRadius: 999, padding: '3px 8px', lineHeight: 1 }}>Sensitive</Chip>
+              <Chip style={{ fontSize: 12, fontWeight: 500, border: '1px solid currentColor', borderRadius: 999, padding: '3px 8px', lineHeight: 1 }}>{text.sensitive}</Chip>
             </legend>
             {warning !== null &&
               (() => {
@@ -272,10 +277,10 @@ export function ScopePicker({ idPrefix, scopes, groups, presets, implications, s
                 <strong>{group.label}</strong>{' '}
                 <span style={mutedStyle}>
                   {state === 'all'
-                    ? `All ${ids.length} ${group.label} permissions are selected.`
+                    ? text.groupAll(ids.length, group.label)
                     : state === 'some'
-                      ? `${count} of ${ids.length} ${group.label} permissions are selected.`
-                      : `Selects all ${ids.length} ${group.label} permissions.`}
+                      ? text.groupSome(count, ids.length, group.label)
+                      : text.groupNone(ids.length, group.label)}
                 </span>
               </span>
             </label>
@@ -289,7 +294,7 @@ export function ScopePicker({ idPrefix, scopes, groups, presets, implications, s
                 onClick={() => setOpen((current) => ({ ...current, [group.id]: !isOpen }))}
               >
                 <ChevronRight aria-hidden="true" size={16} style={{ flex: 'none', transition: 'transform 120ms', transform: isOpen ? 'rotate(90deg)' : 'none' }} />
-                {isOpen ? 'Hide' : 'Adjust'} individual {group.label} permissions
+                {isOpen ? text.hideGroup(group.label) : text.showGroup(group.label)}
               </Button>
             </div>
             {isOpen && (
@@ -303,8 +308,8 @@ export function ScopePicker({ idPrefix, scopes, groups, presets, implications, s
       <div style={{ borderTop: '1px solid rgba(128, 128, 128, 0.35)', paddingTop: '0.875rem', display: 'grid', gap: '0.5rem' }}>
         <p style={{ margin: 0, fontWeight: 500 }} role="status">
           {selected.length === 0
-            ? 'No permissions selected.'
-            : `This credential will request ${selected.length} ${selected.length === 1 ? 'permission' : 'permissions'}:`}
+            ? text.noneSelected
+            : text.willRequest(selected.length)}
         </p>
         {selected.length > 0 && (
           <p style={{ margin: 0, display: 'flex', flexWrap: 'wrap', gap: '0.375rem' }}>

@@ -1,3 +1,5 @@
+import { currentLocale, formatUnit, messagesFor } from './locale';
+import { requestMessages } from './messages/request';
 import type { AuthFormMethod, AuthJsonResponse } from './types';
 import { getCsrfToken } from './webauthn-utils';
 
@@ -33,13 +35,12 @@ export function parseRetryAfter(value: string | null | undefined, now: number = 
 }
 
 /** The default text for an HTTP 429, naming the wait when the server sent one. */
-export function defaultRateLimitMessage(retryAfterSeconds: number | null): string {
-  if (retryAfterSeconds === null) return 'Too many attempts. Please wait a moment and try again.';
-  if (retryAfterSeconds < 60) {
-    return `Too many attempts. Please try again in ${retryAfterSeconds} second${retryAfterSeconds === 1 ? '' : 's'}.`;
-  }
-  const minutes = Math.ceil(retryAfterSeconds / 60);
-  return `Too many attempts. Please try again in ${minutes} minute${minutes === 1 ? '' : 's'}.`;
+export function defaultRateLimitMessage(retryAfterSeconds: number | null, locale: string = currentLocale()): string {
+  const { rateLimited } = messagesFor(requestMessages, locale);
+  if (retryAfterSeconds === null) return rateLimited(null);
+  return rateLimited(retryAfterSeconds < 60
+    ? formatUnit(retryAfterSeconds, 'second', locale)
+    : formatUnit(Math.ceil(retryAfterSeconds / 60), 'minute', locale));
 }
 
 /** Replace a 429's message with `format(retryAfter)`; any other error keeps its own message. */
@@ -59,7 +60,9 @@ export async function sendForm(
   body: Record<string, unknown>,
   csrfToken?: string,
   method: AuthFormMethod = 'POST',
+  locale: string = currentLocale(),
 ): Promise<AuthJsonResponse> {
+  const text = messagesFor(requestMessages, locale);
   const response = await fetch(url, {
     method,
     headers: {
@@ -76,18 +79,18 @@ export async function sendForm(
   try {
     decoded = await response.json();
   } catch {
-    if (status === 429) throw new AuthRequestError('Too Many Attempts.', {}, status, retryAfter);
-    throw new AuthRequestError('The server returned an unexpected response. Please try again.', {}, status);
+    if (status === 429) throw new AuthRequestError(text.rateLimited(null), {}, status, retryAfter);
+    throw new AuthRequestError(text.unexpectedResponse, {}, status);
   }
 
   if (decoded === null || typeof decoded !== 'object' || Array.isArray(decoded)) {
-    throw new AuthRequestError('The server returned an unexpected response. Please try again.', {}, status);
+    throw new AuthRequestError(text.unexpectedResponse, {}, status);
   }
 
   const result = decoded as AuthJsonResponse;
 
   if (!response.ok) {
-    throw new AuthRequestError(result.message || result.error || 'Request failed', result, status, retryAfter);
+    throw new AuthRequestError(result.message || result.error || text.failed, result, status, retryAfter);
   }
 
   return result;

@@ -1,5 +1,8 @@
 import * as React from 'react';
 
+import { useMessages } from './locale';
+import { invitationTreeMessages, type InvitationTreeCopy } from './messages/invitation-tree';
+
 export interface InvitationMember {
   id: string | number;
   parent: string | number | null;
@@ -50,23 +53,27 @@ export function invitationRows<T extends InvitationMember>(members: readonly T[]
 }
 
 /** Pass only members visible to this viewer. No remote requests or inline styles. */
-export function InvitationTree<T extends InvitationMember>({ members, details }: {
+export function InvitationTree<T extends InvitationMember>({ members, details, copy }: {
   members: readonly T[];
   details?: (member: T) => React.ReactNode;
+  /** Replaces any of the texts, which otherwise follow the page's language. */
+  copy?: Partial<InvitationTreeCopy>;
 }) {
+  const { locale, text } = useMessages(invitationTreeMessages, copy);
+  const count = (value: number) => value.toLocaleString(locale);
   const rows = React.useMemo(() => invitationRows(members), [members]);
   const [query, setQuery] = React.useState('');
   const term = query.trim().toLowerCase();
   const matches = term ? rows.filter(({ member }) => member.label.toLowerCase().includes(term)) : rows;
-  return <section aria-label="Invitation tree">
-    <label>Find a member <input type="search" value={query} onChange={e => setQuery(e.target.value)} /></label>
-    <p role="status">{matches.length} of {rows.length} members</p>
+  return <section aria-label={text.label}>
+    <label>{text.find} <input type="search" value={query} onChange={e => setQuery(e.target.value)} /></label>
+    <p role="status">{text.matches(count(matches.length), count(rows.length), rows.length)}</p>
     <ul>
       {matches.map(({ member, depth, direct, descendants }) =>
         <li key={typeof member.id + ':' + member.id}>
-          {depth > 0 && <><span aria-hidden="true">{'　'.repeat(Math.min(8, depth - 1))}↳ </span><small>Level {depth + 1} · </small></>}
+          {depth > 0 && <><span aria-hidden="true">{'　'.repeat(Math.min(8, depth - 1))}↳ </span><small>{text.level(count(depth + 1))} · </small></>}
           <bdi>{member.label}</bdi>{' '}{details?.(member)}
-          {direct > 0 && <small> · {direct} invited directly · {descendants} total referrals</small>}
+          {direct > 0 && <small> · {text.invited(count(direct), direct)} · {text.referrals(count(descendants), descendants)}</small>}
         </li>)}
     </ul>
   </section>;

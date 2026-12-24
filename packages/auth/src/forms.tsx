@@ -3,6 +3,8 @@ import * as React from 'react';
 import { AuthRequestError, defaultRateLimitMessage, errorMessage, safeRedirectUrl, sendForm } from './auth-request';
 import { resolveAuthComponents } from './components';
 import { EmailCodeForm, type EmailCodeFormActions, type EmailCodeFormCopy } from './email-code-form';
+import { useMessages } from './locale';
+import { changePasswordMessages, emailCodeMessages, loginMessages, passwordResetRequestMessages, resetPasswordMessages, signupMessages, type ChangePasswordFormCopy, type LoginFormCopy, type PasswordResetRequestFormCopy, type ResetPasswordFormCopy } from './messages/forms';
 import { PasskeyAuthenticationContext, usePasskeyAuthentication } from './passkey-authentication';
 import { PasskeyLoginButton } from './passkey-login-button';
 import type { AuthComponentInput, AuthEndpointConfig, AuthFormMethod, AuthJsonResponse, AuthSignupField, AuthSignupValues, AuthValidationErrors } from './types';
@@ -37,6 +39,8 @@ export interface LoginFormProps extends AuthFormProps {
   onSubmitStart?: () => void;
   onTwoFactorRequired?: (result: AuthJsonResponse & { attempt_token?: string }) => void;
   onPasskeySuccess?: (redirectUrl: string, result: AuthJsonResponse) => void;
+  /** Replaces any of the texts, which otherwise follow the page's language. */
+  copy?: Partial<LoginFormCopy>;
 }
 
 interface SignupFormProps extends Omit<AuthFormProps, 'onSuccess'> {
@@ -63,6 +67,8 @@ export interface PasswordResetRequestFormProps extends PasswordFormBaseProps {
    * Only http(s) URLs (or URLs relative to the page) are followed or passed here.
    */
   onRedirect?: (url: string, result: AuthJsonResponse) => void;
+  /** Replaces any of the texts, which otherwise follow the page's language. */
+  copy?: Partial<PasswordResetRequestFormCopy>;
   /** Formats an HTTP 429 using the `Retry-After` seconds (or `null`). `null` passes the server's own message through. */
   rateLimitMessage?: ((retryAfterSeconds: number | null) => string) | null;
 }
@@ -77,6 +83,8 @@ export interface ResetPasswordFormProps extends PasswordFormBaseProps {
   passwordLabel?: React.ReactNode;
   passwordConfirmationLabel?: React.ReactNode;
   passwordHelpText?: React.ReactNode;
+  /** Replaces any of the other texts. All of them otherwise follow the page's language. */
+  copy?: Partial<ResetPasswordFormCopy>;
 }
 
 export interface TwoFactorFormProps extends AuthFormProps, EmailCodeFormCopy {
@@ -97,6 +105,8 @@ export interface TwoFactorFormProps extends AuthFormProps, EmailCodeFormCopy {
   reportSuspiciousLabel?: React.ReactNode;
   /** Shown after a report when the server's response carries no `message`. */
   reportedMessage?: string;
+  /** Passed to `onError` when a report failed and the server did not say why. */
+  reportFailedMessage?: string;
   /**
    * Formats an HTTP 429 using the `Retry-After` seconds (or `null`). By default the server's
    * message is shown unchanged; pass a function (e.g. to match `EmailCodeForm`) to replace it.
@@ -127,7 +137,7 @@ export function LoginForm({
   initialEmail = '',
   onEmailChange,
   rememberMeCheckbox: RememberMeCheckbox = DefaultRememberMeCheckbox,
-  rememberMeLabel = 'Keep me signed in',
+  rememberMeLabel,
   rememberMeDataTest,
   onSubmitStart,
   onTwoFactorRequired,
@@ -136,7 +146,9 @@ export function LoginForm({
   passkeySeparator,
   enablePasskeys = false,
   enablePasskeyAutofill = enablePasskeys,
+  copy,
 }: LoginFormProps) {
+  const { locale, text } = useMessages(loginMessages, copy);
   const { Button, Card, CardContent, CardHeader, CardTitle, Input, Label } = resolveAuthComponents(components);
   const [email, setEmail] = React.useState(initialEmail);
   const [password, setPassword] = React.useState('');
@@ -146,9 +158,9 @@ export function LoginForm({
   const passkeyAuthentication = usePasskeyAuthentication();
   const conditionalInterrupted = React.useRef(false);
   const submitting = React.useRef(false);
-  const callbacks = React.useRef({ onError, onPasskeySuccess, remember });
+  const callbacks = React.useRef({ onError, onPasskeySuccess, remember, locale, text });
   React.useLayoutEffect(() => {
-    callbacks.current = { onError, onPasskeySuccess, remember };
+    callbacks.current = { onError, onPasskeySuccess, remember, locale, text };
   });
   const coordinatedAuthentication = React.useMemo(() => ({
     ...passkeyAuthentication,
@@ -178,6 +190,7 @@ export function LoginForm({
         const { redirectUrl, result } = await coordinatedAuthentication.authenticate({
           endpoints: passkeyEndpoints,
           mediation: 'conditional',
+          locale: callbacks.current.locale,
           remember: () => callbacks.current.remember,
         });
 
@@ -190,7 +203,7 @@ export function LoginForm({
         }
       } catch (error: unknown) {
         if (!isAbortError(error) && active) {
-          callbacks.current.onError?.(error instanceof Error ? error.message : 'Passkey login failed');
+          callbacks.current.onError?.(error instanceof Error ? error.message : callbacks.current.text.passkeyFailed);
         }
       }
     }
@@ -213,7 +226,7 @@ export function LoginForm({
 
     try {
       await passkeyAuthentication.cancel();
-      const result = await postForm(endpoints.login ?? '/login', { email, password, remember }, endpoints.csrfToken);
+      const result = await postForm(endpoints.login ?? '/login', { email, password, remember }, endpoints.csrfToken, 'POST', locale);
       if (result.requires_2fa) {
         onTwoFactorRequired?.(result);
         if (!onTwoFactorRequired && typeof result.attempt_token === 'string') {
@@ -225,7 +238,7 @@ export function LoginForm({
       onSuccess?.(result);
       if (!onSuccess && result.redirect) window.location.href = result.redirect;
     } catch (error: unknown) {
-      onError?.(error instanceof Error ? error.message : 'Login failed');
+      onError?.(error instanceof Error ? error.message : text.failed);
     } finally {
       submitting.current = false;
       setLoading(false);
@@ -236,7 +249,7 @@ export function LoginForm({
     <>
       <form className="space-y-4" onSubmit={(event) => void onSubmit(event)}>
         <div className="space-y-1">
-          <Label htmlFor="login-email">Email</Label>
+          <Label htmlFor="login-email">{text.email}</Label>
           <Input
             id="login-email"
             type="email"
@@ -250,7 +263,7 @@ export function LoginForm({
           />
         </div>
         <div className="space-y-1">
-          <Label htmlFor="login-password">Password</Label>
+          <Label htmlFor="login-password">{text.password}</Label>
           <Input id="login-password" type="password" autoComplete="current-password" required value={password} onChange={(event) => setPassword(event.target.value)} />
         </div>
         <div className="flex items-center gap-2 text-sm">
@@ -261,9 +274,9 @@ export function LoginForm({
             checked={remember}
             onCheckedChange={setRemember}
           />
-          <Label id="login-remember-label" htmlFor="login-remember">{rememberMeLabel}</Label>
+          <Label id="login-remember-label" htmlFor="login-remember">{rememberMeLabel === undefined ? text.rememberMe : rememberMeLabel}</Label>
         </div>
-        <Button type="submit" className="w-full" disabled={loading}>{loading ? 'Signing in...' : 'Sign In'}</Button>
+        <Button type="submit" className="w-full" disabled={loading}>{loading ? text.submitting : text.submit}</Button>
       </form>
       {enablePasskeys ? (
         <div className="mt-4">
@@ -291,18 +304,18 @@ export function LoginForm({
 
   return unwrapped ? content : (
     <Card>
-      <CardHeader><CardTitle>Sign In</CardTitle></CardHeader>
+      <CardHeader><CardTitle>{text.title}</CardTitle></CardHeader>
       <CardContent>{content}</CardContent>
     </Card>
   );
 }
 
-function defaultSignupFields(): AuthSignupField[] {
+function defaultSignupFields(text: { name: string; email: string; password: string; confirmPassword: string }): AuthSignupField[] {
   return [
-    { name: 'name', label: 'Name', required: true, autoComplete: 'name' },
-    { name: 'email', label: 'Email', type: 'email', required: true, autoComplete: 'email' },
-    { name: 'password', label: 'Password', type: 'password', required: true, autoComplete: 'new-password' },
-    { name: 'password_confirmation', label: 'Confirm Password', type: 'password', required: true, autoComplete: 'new-password' },
+    { name: 'name', label: text.name, required: true, autoComplete: 'name' },
+    { name: 'email', label: text.email, type: 'email', required: true, autoComplete: 'email' },
+    { name: 'password', label: text.password, type: 'password', required: true, autoComplete: 'new-password' },
+    { name: 'password_confirmation', label: text.confirmPassword, type: 'password', required: true, autoComplete: 'new-password' },
   ];
 }
 
@@ -317,15 +330,17 @@ export function SignupForm({
   components,
   onSuccess,
   onError,
-  fields = defaultSignupFields(),
+  fields: givenFields,
   initialValues = {},
   errors = {},
   submitMode = 'fetch',
-  title = 'Create Account',
+  title,
   description,
-  submitLabel = 'Create Account',
-  submittingLabel = 'Creating account...',
+  submitLabel,
+  submittingLabel,
 }: SignupFormProps) {
+  const { locale, text } = useMessages(signupMessages);
+  const fields = givenFields ?? defaultSignupFields(text);
   const { Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Input, Label } = resolveAuthComponents(components);
   const [values, setValues] = React.useState<AuthSignupValues>(() => Object.fromEntries(
     fields.map((field) => [field.name, initialSignupValue(field, initialValues)]),
@@ -353,7 +368,7 @@ export function SignupForm({
     setFieldErrors({});
 
     try {
-      const result = await postForm(endpoints.signup ?? '/register', values, endpoints.csrfToken);
+      const result = await postForm(endpoints.signup ?? '/register', values, endpoints.csrfToken, 'POST', locale);
       await onSuccess?.(result, values);
       if (!onSuccess && result.redirect) window.location.href = result.redirect;
     } catch (error: unknown) {
@@ -361,7 +376,7 @@ export function SignupForm({
         refused.current = true;
         setFieldErrors(error.result.errors as AuthValidationErrors);
       }
-      onError?.(error instanceof Error ? error.message : 'Signup failed');
+      onError?.(error instanceof Error ? error.message : text.failed);
     } finally {
       setLoading(false);
     }
@@ -374,7 +389,7 @@ export function SignupForm({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{title}</CardTitle>
+        <CardTitle>{title === undefined ? text.title : title}</CardTitle>
         {description ? <CardDescription>{description}</CardDescription> : null}
       </CardHeader>
       <CardContent>
@@ -437,7 +452,7 @@ export function SignupForm({
               </div>
             );
           })}
-          <Button type="submit" className="w-full" disabled={loading}>{loading ? submittingLabel : submitLabel}</Button>
+          <Button type="submit" className="w-full" disabled={loading}>{loading ? submittingLabel ?? text.submitting : submitLabel ?? text.title}</Button>
         </form>
       </CardContent>
     </Card>
@@ -446,8 +461,10 @@ export function SignupForm({
 
 export function PasswordResetRequestForm({
   endpoints = {}, components, onSuccess, onError, onSubmitStart, submitClassName, onRedirect,
-  rateLimitMessage = defaultRateLimitMessage,
+  rateLimitMessage, copy,
 }: PasswordResetRequestFormProps) {
+  const { locale, text } = useMessages(passwordResetRequestMessages, copy);
+  const explainRateLimit = rateLimitMessage === undefined ? (seconds: number | null) => defaultRateLimitMessage(seconds, locale) : rateLimitMessage;
   const { Button, Input, Label } = resolveAuthComponents(components);
   const [email, setEmail] = React.useState('');
   const [loading, setLoading] = React.useState(false);
@@ -461,7 +478,7 @@ export function PasswordResetRequestForm({
     setLoading(true);
 
     try {
-      const result = await postForm(endpoints.forgotPassword ?? '/api/auth/forgot-password', { email }, endpoints.csrfToken);
+      const result = await postForm(endpoints.forgotPassword ?? '/api/auth/forgot-password', { email }, endpoints.csrfToken, 'POST', locale);
       onSuccess?.(result);
       const redirect = safeRedirectUrl(result.redirect);
       if (redirect !== null) {
@@ -472,7 +489,7 @@ export function PasswordResetRequestForm({
         }
       }
     } catch (error: unknown) {
-      onError?.(errorMessage(error, 'Password reset request failed', rateLimitMessage));
+      onError?.(errorMessage(error, text.failed, explainRateLimit));
     } finally {
       submitting.current = false;
       setLoading(false);
@@ -482,10 +499,10 @@ export function PasswordResetRequestForm({
   return (
     <form className="space-y-4" onSubmit={(event) => void onSubmit(event)}>
       <div className="space-y-1">
-        <Label htmlFor="reset-email">Email</Label>
+        <Label htmlFor="reset-email">{text.email}</Label>
         <Input id="reset-email" type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} />
       </div>
-      <Button type="submit" className={submitClassName} disabled={loading}>{loading ? 'Sending...' : 'Send Reset Link'}</Button>
+      <Button type="submit" className={submitClassName} disabled={loading}>{loading ? text.submitting : text.submit}</Button>
     </form>
   );
 }
@@ -493,9 +510,10 @@ export function PasswordResetRequestForm({
 export function ResetPasswordForm({
   endpoints = {}, components, onSuccess, onError, onSubmitStart, submitClassName,
   token: initialToken = '', email: initialEmail = '', idPrefix = 'reset-password', minPasswordLength,
-  validatePasswordConfirmation = false, passwordLabel = 'Password',
-  passwordConfirmationLabel = 'Confirm Password', passwordHelpText,
+  validatePasswordConfirmation = false, passwordLabel,
+  passwordConfirmationLabel, passwordHelpText, copy,
 }: ResetPasswordFormProps) {
+  const { locale, text } = useMessages(resetPasswordMessages, copy);
   const { Button, Input, Label } = resolveAuthComponents(components);
   const helpId = React.useId();
   const [email, setEmail] = React.useState(initialEmail);
@@ -510,11 +528,11 @@ export function ResetPasswordForm({
     if (submitting.current) return;
     onSubmitStart?.();
     if (validatePasswordConfirmation && password !== passwordConfirmation) {
-      onError?.('Passwords do not match.');
+      onError?.(text.mismatch);
       return;
     }
     if (minPasswordLength !== undefined && password.length < minPasswordLength) {
-      onError?.(`Password must be at least ${minPasswordLength} characters long.`);
+      onError?.(text.tooShort(minPasswordLength));
       return;
     }
     submitting.current = true;
@@ -526,10 +544,10 @@ export function ResetPasswordForm({
         token,
         password,
         password_confirmation: passwordConfirmation,
-      }, endpoints.csrfToken);
+      }, endpoints.csrfToken, 'POST', locale);
       onSuccess?.(result);
     } catch (error: unknown) {
-      onError?.(error instanceof Error ? error.message : 'Password reset failed');
+      onError?.(error instanceof Error ? error.message : text.failed);
     } finally {
       submitting.current = false;
       setLoading(false);
@@ -540,19 +558,19 @@ export function ResetPasswordForm({
     <form className="space-y-4" onSubmit={(event) => void onSubmit(event)}>
       <Input type="hidden" value={token} onChange={(event) => setToken(event.target.value)} />
       <div className="space-y-1">
-        <Label htmlFor={`${idPrefix}-email`}>Email</Label>
+        <Label htmlFor={`${idPrefix}-email`}>{text.email}</Label>
         <Input id={`${idPrefix}-email`} type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} />
       </div>
       <div className="space-y-1">
-        <Label htmlFor={idPrefix}>{passwordLabel}</Label>
+        <Label htmlFor={idPrefix}>{passwordLabel ?? text.password}</Label>
         <Input id={idPrefix} aria-describedby={passwordHelpText ? helpId : undefined} type="password" autoComplete="new-password" minLength={minPasswordLength} required value={password} onChange={(event) => setPassword(event.target.value)} />
         {passwordHelpText ? <p id={helpId} className="text-xs text-muted-foreground">{passwordHelpText}</p> : null}
       </div>
       <div className="space-y-1">
-        <Label htmlFor={`${idPrefix}-confirmation`}>{passwordConfirmationLabel}</Label>
+        <Label htmlFor={`${idPrefix}-confirmation`}>{passwordConfirmationLabel ?? text.confirmPassword}</Label>
         <Input id={`${idPrefix}-confirmation`} type="password" autoComplete="new-password" minLength={minPasswordLength} required value={passwordConfirmation} onChange={(event) => setPasswordConfirmation(event.target.value)} />
       </div>
-      <Button type="submit" className={submitClassName} disabled={loading}>{loading ? 'Resetting...' : 'Reset Password'}</Button>
+      <Button type="submit" className={submitClassName} disabled={loading}>{loading ? text.submitting : text.submit}</Button>
     </form>
   );
 }
@@ -560,9 +578,12 @@ export function ResetPasswordForm({
 export interface ChangePasswordFormProps extends AuthFormProps {
   /** HTTP method for the change request. Defaults to `POST`. */
   method?: AuthFormMethod;
+  /** Replaces any of the texts, which otherwise follow the page's language. */
+  copy?: Partial<ChangePasswordFormCopy>;
 }
 
-export function ChangePasswordForm({ endpoints = {}, components, onSuccess, onError, method = 'POST' }: ChangePasswordFormProps) {
+export function ChangePasswordForm({ endpoints = {}, components, onSuccess, onError, method = 'POST', copy }: ChangePasswordFormProps) {
+  const { locale, text } = useMessages(changePasswordMessages, copy);
   const { Button, Input, Label } = resolveAuthComponents(components);
   const [currentPassword, setCurrentPassword] = React.useState('');
   const [password, setPassword] = React.useState('');
@@ -575,7 +596,7 @@ export function ChangePasswordForm({ endpoints = {}, components, onSuccess, onEr
     if (submitting.current) return;
 
     if (password !== passwordConfirmation) {
-      onError?.('New passwords do not match.');
+      onError?.(text.mismatch);
       return;
     }
 
@@ -587,13 +608,13 @@ export function ChangePasswordForm({ endpoints = {}, components, onSuccess, onEr
         current_password: currentPassword,
         password,
         password_confirmation: passwordConfirmation,
-      }, endpoints.csrfToken, method);
+      }, endpoints.csrfToken, method, locale);
       setCurrentPassword('');
       setPassword('');
       setPasswordConfirmation('');
       onSuccess?.(result);
     } catch (error: unknown) {
-      onError?.(error instanceof Error ? error.message : 'Password change failed');
+      onError?.(error instanceof Error ? error.message : text.failed);
     } finally {
       submitting.current = false;
       setLoading(false);
@@ -603,18 +624,18 @@ export function ChangePasswordForm({ endpoints = {}, components, onSuccess, onEr
   return (
     <form className="space-y-4" onSubmit={(event) => void onSubmit(event)}>
       <div className="space-y-1">
-        <Label htmlFor="current-password">Current Password</Label>
+        <Label htmlFor="current-password">{text.currentPassword}</Label>
         <Input id="current-password" type="password" autoComplete="current-password" required value={currentPassword} onChange={(event) => setCurrentPassword(event.target.value)} />
       </div>
       <div className="space-y-1">
-        <Label htmlFor="new-password">New Password</Label>
+        <Label htmlFor="new-password">{text.newPassword}</Label>
         <Input id="new-password" type="password" autoComplete="new-password" minLength={8} required value={password} onChange={(event) => setPassword(event.target.value)} />
       </div>
       <div className="space-y-1">
-        <Label htmlFor="confirm-password">Confirm New Password</Label>
+        <Label htmlFor="confirm-password">{text.confirmPassword}</Label>
         <Input id="confirm-password" type="password" autoComplete="new-password" minLength={8} required value={passwordConfirmation} onChange={(event) => setPasswordConfirmation(event.target.value)} />
       </div>
-      <Button type="submit" disabled={loading}>{loading ? 'Changing...' : 'Change Password'}</Button>
+      <Button type="submit" disabled={loading}>{loading ? text.submitting : text.submit}</Button>
     </form>
   );
 }
@@ -628,16 +649,18 @@ export function TwoFactorForm({
   header,
   hideResend = false,
   hideReportSuspicious = false,
-  reportSuspiciousLabel = 'This was not me',
-  reportedMessage = 'This login attempt has been reported.',
+  reportSuspiciousLabel,
+  reportedMessage,
+  reportFailedMessage,
   rateLimitMessage = null,
   onSubmitStart,
   onSuccess,
   onError,
   onReportSuspicious,
-  title = 'Verify Your Login',
+  title,
   ...copy
 }: TwoFactorFormProps) {
+  const { locale, text } = useMessages(emailCodeMessages);
   const { Button } = resolveAuthComponents(components);
   const [currentAttemptToken, setCurrentAttemptToken] = React.useState(attemptToken);
   const reporting = React.useRef(false);
@@ -647,7 +670,7 @@ export function TwoFactorForm({
 
   const hint = testCodeHint !== undefined
     ? testCodeHint
-    : appEnv && appEnv !== 'production' ? 'Dev mode: use 999999 to bypass 2FA.' : null;
+    : appEnv && appEnv !== 'production' ? text.testCode : null;
 
   async function reportSuspicious({ setMessage }: EmailCodeFormActions) {
     if (reporting.current) return;
@@ -655,11 +678,11 @@ export function TwoFactorForm({
     setReportPending(true);
     const url = endpoints.twoFactorReport?.(currentAttemptToken) ?? `/api/auth/two-factor/report/${encodeURIComponent(currentAttemptToken)}`;
     try {
-      const result = await postForm(url, {}, endpoints.csrfToken);
-      setMessage(typeof result.message === 'string' && result.message !== '' ? result.message : reportedMessage);
+      const result = await postForm(url, {}, endpoints.csrfToken, 'POST', locale);
+      setMessage(typeof result.message === 'string' && result.message !== '' ? result.message : reportedMessage ?? text.reported);
       onReportSuspicious?.(result);
     } catch (error: unknown) {
-      onError?.(errorMessage(error, 'Could not report the login attempt', rateLimitMessage));
+      onError?.(errorMessage(error, reportFailedMessage ?? text.reportFailed, rateLimitMessage));
     } finally {
       reporting.current = false;
       setReportPending(false);
@@ -669,7 +692,7 @@ export function TwoFactorForm({
   return (
     <EmailCodeForm
       {...copy}
-      title={title}
+      title={title === undefined ? text.signInTitle : title}
       components={components}
       idPrefix="two-factor"
       csrfToken={endpoints.csrfToken}
@@ -689,7 +712,7 @@ export function TwoFactorForm({
       onError={onError}
       actions={hideReportSuspicious ? undefined : (actions) => (
         <Button type="button" variant="link" size="sm" className="h-auto px-0 text-sm" disabled={reportPending} onClick={() => void reportSuspicious(actions)}>
-          {reportSuspiciousLabel}
+          {reportSuspiciousLabel === undefined ? text.notMe : reportSuspiciousLabel}
         </Button>
       )}
     />
