@@ -1,0 +1,3 @@
+allowBuilds:
+  # Its install script only offers editor skills; the published build works without it.
+  tsdown: false

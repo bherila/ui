@@ -1,0 +1,43 @@
+{
+  "name": "bherila/ui",
+  "description": "Shared look and Blade components for BWH applications.",
+  "type": "library",
+  "license": "MIT",
+  "homepage": "https://github.com/bherila/ui",
+  "support": {
+    "issues": "https://github.com/bherila/ui/issues",
+    "source": "https://github.com/bherila/ui"
+  },
+  "require": {
+    "php": "^8.5",
+    "illuminate/support": "^13.0",
+    "illuminate/view": "^13.0"
+  },
+  "require-dev": {
+    "laravel/pint": "^1.33.0",
+    "orchestra/testbench": "^11.0"
+  },
+  "autoload": {
+    "psr-4": {
+      "BWH\\Ui\\": "src/"
+    }
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "BWH\\Ui\\Tests\\": "tests/"
+    }
+  },
+  "scripts": {
+    "test": "phpunit",
+    "lint": "pint --test"
+  },
+  "extra": {
+    "laravel": {
+      "providers": [
+        "BWH\\Ui\\UiServiceProvider"
+      ]
+    }
+  },
+  "minimum-stability": "stable",
+  "prefer-stable": true
+}

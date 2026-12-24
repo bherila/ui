@@ -1,0 +1,23 @@
+/* Optional: the colors as Tailwind v4 utilities, such as text-ui-title or bg-ui-tint. */
+@theme inline {
+  --color-ui-fg: var(--ui-fg);
+  --color-ui-fg-muted: var(--ui-fg-muted);
+  --color-ui-line: var(--ui-line);
+  --color-ui-panel: var(--ui-panel);
+  --color-ui-panel-hover: var(--ui-panel-hover);
+  --color-ui-alert: var(--ui-alert);
+  --color-ui-alert-tint: var(--ui-alert-tint);
+  --color-ui-ok: var(--ui-ok);
+  --color-ui-ok-tint: var(--ui-ok-tint);
+  --color-ui-bar: var(--ui-bar);
+  --color-ui-bar-line: var(--ui-bar-line);
+  --color-ui-side: var(--ui-side);
+  --color-ui-side-line: var(--ui-side-line);
+  --color-ui-selected: var(--ui-selected);
+  --color-ui-tint: var(--ui-tint);
+  --color-ui-tint-fg: var(--ui-tint-fg);
+  --color-ui-heading: var(--ui-heading);
+  --color-ui-title: var(--ui-title);
+  --color-ui-count: var(--ui-count);
+  --color-ui-count-fg: var(--ui-count-fg);
+}

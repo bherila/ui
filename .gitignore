@@ -1,4 +1,9 @@
 node_modules/
 dist/
+/vendor/
+/composer.lock
+.phpunit.result.cache
+.phpunit.cache/
+*.tgz
 .DS_Store
 *.log

@@ -1,0 +1,404 @@
+/*
+ * The look shared by the BWH applications. Plain CSS, so Blade and React pages
+ * use the same classes. Import it after Tailwind: everything is in the base and
+ * components layers, so an application's utilities still win.
+ */
+@import './accents.css';
+
+@layer base {
+  :root {
+    --ui-fg: #1a1a1a;
+    --ui-fg-soft: #3f3f46;
+    --ui-fg-muted: #5c5c62;
+    --ui-line: #d4d4d8;
+    --ui-panel: #f4f4f5;
+    --ui-panel-hover: #e9e9ec;
+    --ui-alert: #b91c1c;
+    --ui-alert-tint: #fde3e3;
+    --ui-ok: #166534;
+    --ui-ok-tint: #dcf5e4;
+    /* Height of anything sticky above the sidebar. */
+    --ui-shell-top: 0rem;
+    --ui-sidebar-width: 17rem;
+  }
+
+  .dark {
+    --ui-fg: #f5f5f5;
+    --ui-fg-soft: #d4d4d8;
+    --ui-fg-muted: #a1a1aa;
+    --ui-line: #333333;
+    --ui-panel: #1b1b1d;
+    --ui-panel-hover: #27272a;
+    --ui-alert: #f87171;
+    --ui-alert-tint: #3a1c1c;
+    --ui-ok: #4ade80;
+    --ui-ok-tint: #17301f;
+  }
+}
+
+@layer components {
+  .ui-icon {
+    flex-shrink: 0;
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+
+  .ui-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border-width: 0;
+  }
+
+  /* A site's own top bar. */
+  .ui-bar {
+    background-color: var(--ui-bar);
+    border-bottom: 1px solid var(--ui-bar-line);
+    color: var(--ui-fg);
+  }
+
+  /* ---- Headings ---- */
+
+  .ui-page-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+  }
+
+  .ui-page-header-text {
+    min-width: 0;
+  }
+
+  .ui-page-title {
+    margin: 0;
+    color: var(--ui-title);
+    font-size: 1.625rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+
+  .ui-page-description {
+    margin: 0.25rem 0 0;
+    color: var(--ui-fg-muted);
+    font-size: 0.9375rem;
+    line-height: 1.375rem;
+  }
+
+  .ui-page-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .ui-heading {
+    margin: 0;
+    color: var(--ui-heading);
+    font-size: 1.0625rem;
+    font-weight: 700;
+    line-height: 1.5rem;
+  }
+
+  /* ---- Counts and icon tiles ---- */
+
+  .ui-count {
+    flex-shrink: 0;
+    border-radius: 999px;
+    background-color: var(--ui-count);
+    color: var(--ui-count-fg);
+    padding: 0.0625rem 0.5rem;
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    line-height: 1.125rem;
+  }
+
+  .ui-tile {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 0.625rem;
+    background-color: var(--ui-tint);
+    color: var(--ui-tint-fg);
+  }
+
+  .ui-tile[data-tone='alert'] {
+    background-color: var(--ui-alert-tint);
+    color: var(--ui-alert);
+  }
+
+  .ui-tile[data-tone='ok'] {
+    background-color: var(--ui-ok-tint);
+    color: var(--ui-ok);
+  }
+
+  .ui-tile > .ui-icon {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  /* ---- A list of links, such as a work queue ---- */
+
+  .ui-rows {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    border-radius: 0.875rem;
+    background-color: var(--ui-panel);
+  }
+
+  .ui-rows > li + li {
+    border-top: 1px solid var(--ui-line);
+  }
+
+  .ui-row {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    padding: 0.875rem;
+    color: var(--ui-fg);
+    text-decoration: none;
+  }
+
+  .ui-row:hover {
+    background-color: var(--ui-panel-hover);
+    text-decoration: none;
+  }
+
+  .ui-row-text {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .ui-row-label {
+    display: block;
+    font-weight: 600;
+    line-height: 1.375rem;
+  }
+
+  .ui-row-description {
+    display: block;
+    color: var(--ui-fg-muted);
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+  }
+
+  .ui-row > .ui-count {
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    padding: 0.125rem 0.625rem;
+  }
+
+  .ui-row > .ui-icon {
+    color: var(--ui-fg-muted);
+  }
+
+  /* ---- Navigation ---- */
+
+  .ui-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 1.125rem;
+  }
+
+  .ui-nav-heading {
+    margin: 0;
+    padding: 0 0.625rem 0.25rem;
+    color: var(--ui-heading);
+    font-size: 0.9375rem;
+    font-weight: 700;
+    line-height: 1.25rem;
+  }
+
+  .ui-nav-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .ui-nav-link {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 2.875rem;
+    padding: 0.25rem 0.625rem;
+    border-radius: 0.5rem;
+    color: var(--ui-fg-soft);
+    font-size: 1rem;
+    line-height: 1.25rem;
+    text-decoration: none;
+  }
+
+  .ui-nav-link > .ui-icon {
+    color: var(--ui-fg-muted);
+  }
+
+  .ui-nav-link:hover {
+    background-color: var(--ui-tint);
+    color: var(--ui-fg);
+    text-decoration: none;
+  }
+
+  .ui-nav-link[aria-current='page'] {
+    background-color: var(--ui-selected);
+    color: var(--ui-fg);
+    font-weight: 600;
+  }
+
+  .ui-nav-link:hover > .ui-icon,
+  .ui-nav-link[aria-current='page'] > .ui-icon {
+    color: var(--ui-tint-fg);
+  }
+
+  .ui-nav-label {
+    flex: 1 1 0;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .ui-row:focus-visible,
+  .ui-nav-link:focus-visible,
+  .ui-nav-menu > summary:focus-visible {
+    outline: 2px solid var(--ui-tint-fg);
+    outline-offset: -2px;
+  }
+
+  /* Phones and small tablets: a bar naming the page, which opens the links. */
+  .ui-nav-menu {
+    position: relative;
+    z-index: 30;
+    border-bottom: 1px solid var(--ui-side-line);
+    background-color: var(--ui-side);
+    color: var(--ui-fg);
+  }
+
+  .ui-nav-menu > summary {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 3rem;
+    padding: 0.25rem 1rem;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .ui-nav-menu > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .ui-nav-menu-current {
+    flex: 1 1 0;
+    min-width: 0;
+    overflow: hidden;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ui-nav-menu-button {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--ui-tint-fg);
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .ui-nav-menu[open] > summary .ui-icon {
+    transform: rotate(180deg);
+  }
+
+  .ui-nav-menu-panel {
+    position: absolute;
+    inset: 100% 0 auto;
+    max-height: calc(100dvh - 7rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-bottom: 1px solid var(--ui-side-line);
+    background-color: var(--ui-side);
+    box-shadow: 0 12px 24px rgb(0 0 0 / 0.25);
+    padding: 0.75rem 0.5rem 1.25rem;
+  }
+
+  .ui-sidebar {
+    display: none;
+  }
+
+  .ui-shell-content {
+    min-width: 0;
+  }
+
+  @media (width >= 64rem) {
+    .ui-shell {
+      display: grid;
+      grid-template-columns: var(--ui-sidebar-width) minmax(0, 1fr);
+    }
+
+    .ui-nav-menu {
+      display: none;
+    }
+
+    .ui-sidebar {
+      display: block;
+      border-right: 1px solid var(--ui-side-line);
+      background-color: var(--ui-side);
+    }
+
+    .ui-sidebar-scroll {
+      position: sticky;
+      top: var(--ui-shell-top);
+      max-height: calc(100dvh - var(--ui-shell-top));
+      overflow-y: auto;
+      padding: 1.25rem 0.875rem 2rem;
+    }
+
+    .ui-sidebar .ui-nav-link {
+      gap: 0.625rem;
+      min-height: 2.125rem;
+      font-size: 0.875rem;
+    }
+
+    .ui-sidebar .ui-nav-heading {
+      font-size: 0.8125rem;
+    }
+
+    .ui-page-title {
+      font-size: 1.875rem;
+    }
+  }
+
+  /* ---- Choosing an accent ---- */
+
+  /* Give it data-accent: the swatch shows that accent's own colors. */
+  .ui-swatch {
+    display: inline-block;
+    width: 1.75rem;
+    height: 1.75rem;
+    border: 4px solid var(--ui-selected);
+    border-radius: 999px;
+    background-color: var(--ui-heading);
+  }
+
+  @media print {
+    .ui-nav-menu,
+    .ui-sidebar {
+      display: none;
+    }
+  }
+}
