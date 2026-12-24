@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+permissions:
+  contents: read
+
+jobs:
+  react:
+    name: Styles and React components
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+      - name: Install dependencies
+        run: |
+          corepack enable
+          pnpm install --frozen-lockfile
+      - name: Check that the icons were generated
+        run: |
+          pnpm icons
+          git diff --exit-code
+      - run: pnpm typecheck
+      # CI=true, so a missing snapshot fails instead of being written.
+      - run: pnpm test
+      - run: pnpm pack
+
+  blade:
+    name: Blade components (${{ matrix.dependencies || 'current' }})
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        dependencies: ['', '--prefer-lowest']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2
+        with:
+          php-version: '8.5'
+          extensions: mbstring, xml, ctype, dom
+          coverage: none
+      - run: composer update --no-interaction --prefer-dist --prefer-stable ${{ matrix.dependencies }}
+      - run: composer validate --strict --no-check-lock
+      - run: composer audit --no-interaction
+      - run: composer lint
+      - run: composer test

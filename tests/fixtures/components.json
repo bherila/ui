@@ -1,0 +1,20 @@
+{
+  "nav": {
+    "label": "Admin",
+    "countLabel": "waiting for review",
+    "menuLabel": "Admin menu",
+    "sections": [
+      { "items": [{ "id": "home", "label": "Work queue", "href": "/admin", "icon": "inbox", "count": 1234 }] },
+      {
+        "label": "Moderation & reports",
+        "items": [
+          { "id": "reports", "label": "Abuse reports", "href": "/admin/reports?status=open&page=1", "icon": "flag", "active": true, "count": 2 },
+          { "label": "Media <review>", "href": "/admin/media", "count": 0 }
+        ]
+      },
+      { "label": "Empty", "items": [] }
+    ]
+  },
+  "header": { "title": "Work queue", "description": "15 things are waiting for you" },
+  "row": { "href": "/admin/reports", "label": "Open abuse reports", "description": "Someone reported a photo", "icon": "flag", "tone": "alert", "count": 2 }
+}
