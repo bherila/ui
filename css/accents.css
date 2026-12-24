@@ -73,6 +73,39 @@
 }
 
 @layer base {
+  /* A bluer green than Forest, clear of the green that means "gain" or "paid".
+     Dark page titles are close to white: a pale tint of this hue reads as mint. */
+  [data-accent='jade'] {
+    --ui-bar: hsl(168 34% 90%);
+    --ui-bar-line: hsl(168 26% 80%);
+    --ui-side: hsl(168 36% 95.5%);
+    --ui-side-line: hsl(168 26% 87%);
+    --ui-selected: hsl(168 36% 83%);
+    --ui-tint: hsl(168 36% 88%);
+    --ui-tint-fg: hsl(168 80% 19%);
+    --ui-heading: hsl(168 80% 19%);
+    --ui-title: hsl(168 80% 16%);
+    --ui-count: #fbbf24;
+    --ui-count-fg: #3b2503;
+  }
+
+  .dark[data-accent='jade'],
+  .dark [data-accent='jade'] {
+    --ui-bar: hsl(168 48% 12%);
+    --ui-bar-line: hsl(168 42% 22%);
+    --ui-side: hsl(168 48% 8.5%);
+    --ui-side-line: hsl(168 42% 18%);
+    --ui-selected: hsl(168 55% 20%);
+    --ui-tint: hsl(168 52% 16%);
+    --ui-tint-fg: hsl(168 48% 58%);
+    --ui-heading: hsl(168 48% 58%);
+    --ui-title: hsl(168 20% 92%);
+    --ui-count: #f5b02e;
+    --ui-count-fg: #261a02;
+  }
+}
+
+@layer base {
   /* Counts are blue here: amber ones would not stand out. */
   [data-accent='amber'] {
     --ui-bar: hsl(38 80% 91%);
