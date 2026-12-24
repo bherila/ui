@@ -2,7 +2,7 @@ import { type ReactNode, useEffect, useRef } from 'react';
 
 import { Count } from './display';
 import { Icon, type IconName } from './icon';
-import { installNavMenu } from './nav-menu';
+import { installNavMenu, revealCurrentPage } from './nav-menu';
 
 /** The same shape as the arrays the Blade components take. */
 export interface NavItem {
@@ -58,8 +58,11 @@ export function Nav({ label, sections, countLabel, before }: NavProps) {
 
 /** From 64rem wide. It scrolls by itself when it is taller than the window. */
 export function Sidebar(props: NavProps) {
+  const sidebar = useRef<HTMLElement>(null);
+  useEffect(() => { if (sidebar.current) revealCurrentPage(sidebar.current); }, []);
+
   return (
-    <aside className="ui-sidebar">
+    <aside ref={sidebar} className="ui-sidebar">
       <div className="ui-sidebar-scroll"><Nav {...props} /></div>
     </aside>
   );

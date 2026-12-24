@@ -363,7 +363,7 @@
     .ui-sidebar-scroll {
       position: sticky;
       top: var(--ui-shell-top);
-      max-height: calc(100dvh - var(--ui-shell-top));
+      max-height: calc(100dvh - var(--ui-shell-above, var(--ui-shell-top)));
       overflow-y: auto;
       padding: 1.25rem 0.875rem 2rem;
     }

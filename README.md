@@ -76,15 +76,18 @@ An item's `id` becomes `data-nav`, for scripts and tests. `before` puts somethin
 as a slot in Blade and a prop in React.
 
 The phone menu is a `<details>`, so it works without a script. On a Blade page, also load this once
-to close it on Escape or a tap outside. The React component does it by itself.
+to close it on Escape or a tap outside, and to scroll a long sidebar to the current page. The React
+components do it by themselves.
 
 ```ts
-import { installNavMenus } from 'bwh-ui/nav-menu';
+import { installNavigation } from 'bwh-ui/nav-menu';
 
-installNavMenus();
+installNavigation();
 ```
 
-If something sticky stands above the sidebar, give its height: `--ui-shell-top: 3.5rem`.
+If something sticky stands above the sidebar, give its height: `--ui-shell-top: 3.5rem`. If it
+scrolls away with the page instead, use `--ui-shell-above: 3.5rem`, so the end of a long sidebar
+is reachable before the page is scrolled.
 `--ui-sidebar-width` is 17rem.
 
 ## Development

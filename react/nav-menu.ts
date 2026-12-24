@@ -25,8 +25,20 @@ export function installNavMenu(menu: HTMLDetailsElement): () => void {
   };
 }
 
-/** Every menu that Blade rendered on the page. */
-export function installNavMenus(root: ParentNode = document): () => void {
+/** Scrolls a sidebar taller than the window, and only the sidebar, until its current page shows. */
+export function revealCurrentPage(sidebar: Element): void {
+  const scroller = sidebar.querySelector('.ui-sidebar-scroll');
+  const current = scroller?.querySelector('[aria-current="page"]');
+  if (!scroller || !current) return;
+  const [view, link] = [scroller.getBoundingClientRect(), current.getBoundingClientRect()];
+  if (link.top < view.top || link.bottom > view.bottom) {
+    scroller.scrollTop += link.top - view.top - (view.height - link.height) / 2;
+  }
+}
+
+/** Every sidebar and menu that Blade rendered on the page. */
+export function installNavigation(root: ParentNode = document): () => void {
+  root.querySelectorAll('.ui-sidebar').forEach(revealCurrentPage);
   const removers = Array.from(root.querySelectorAll<HTMLDetailsElement>('details[data-ui-nav-menu]'), installNavMenu);
 
   return () => removers.forEach((remove) => remove());
