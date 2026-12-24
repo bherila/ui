@@ -1,10 +1,15 @@
-import { createContext, type ReactNode, useContext, useSyncExternalStore } from 'react';
+import { type Context, createContext, type ReactNode, useContext, useSyncExternalStore } from 'react';
 
 import { type Accent } from './accents';
 import { canonical, matchLocale, pageLocale } from './match-locale';
 import { messages } from './messages';
 
-const LocaleContext = createContext<string | null>(null);
+/**
+ * One context for every copy of this module on a page, so a provider also reaches the components of
+ * another package that bundles it, such as bwh-auth. Keep the key and the value's type as they are.
+ */
+const shared = globalThis as { [key: symbol]: Context<string | null> | undefined };
+const LocaleContext = (shared[Symbol.for('bwh-ui.locale')] ??= createContext<string | null>(null));
 
 interface LocaleProviderProps {
   /** A language tag, such as "fr" or "zh-Hant". */

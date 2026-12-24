@@ -1,7 +1,7 @@
 import { act, cleanup, render } from '@testing-library/react';
 import { hydrateRoot } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { accentLabel, Count, LANGUAGES, LocaleProvider, matchLocale, NavMenu, pageLocale } from '../react';
 import { messages } from '../react/messages';
@@ -37,6 +37,13 @@ describe('the locale', () => {
 
   it('has English words where there is no translation, and its own numbers', () => {
     expect(shown('da')).toBe('1.234.567 waiting');
+  });
+
+  it('reaches components from another copy of the module', async () => {
+    vi.resetModules();
+    const other = await import('../react/locale');
+    expect(other.LocaleProvider).not.toBe(LocaleProvider);
+    expect(render(<other.LocaleProvider locale="fr"><Count value={2} /></other.LocaleProvider>).container.textContent).toBe('2 en attente');
   });
 
   it('changes after a page from the server is hydrated in English', async () => {
