@@ -1,4 +1,4 @@
-@props(['label', 'sections', 'countLabel' => 'waiting', 'before' => null])
+@props(['label', 'sections', 'countLabel' => null, 'before' => null])
 {{--
     sections: list of ['label' => ?string, 'items' => list of
     ['label', 'href', 'id'?, 'icon'?, 'active'?, 'count'?]], as BWH\Ui\Navigation documents.
@@ -11,7 +11,7 @@
       @if (filled($section['label'] ?? null))
         <p class="ui-nav-heading">{{ $section['label'] }}</p>
       @endif
-      <ul role="list" class="ui-nav-list">
+      <ul role="list"@if (filled($section['label'] ?? null)) aria-label="{{ $section['label'] }}"@endif class="ui-nav-list">
         @foreach ($section['items'] as $item)
           <li>
             <a href="{{ $item['href'] }}"@isset($item['id']) data-nav="{{ $item['id'] }}"@endisset{!! ($item['active'] ?? false) ? ' aria-current="page"' : '' !!} class="ui-nav-link">

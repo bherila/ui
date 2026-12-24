@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
-import { ACCENTS } from '../react';
+import { ACCENTS, DIRECTIONAL_ICONS } from '../react';
 
 type Rgb = [number, number, number];
 
@@ -49,10 +49,17 @@ const PAIRS = [
   ['ui-fg', 'ui-tint'], ['ui-tint-fg', 'ui-tint'], ['ui-title', 'ui-tint'],
   ['ui-count-fg', 'ui-count'],
   ['ui-fg', 'ui-panel'], ['ui-fg-muted', 'ui-panel'], ['ui-fg', 'ui-panel-hover'], ['ui-fg-muted', 'ui-panel-hover'], ['ui-heading', 'ui-panel'],
+  // Also the ring around a row that has focus.
+  ['ui-tint-fg', 'ui-panel'], ['ui-tint-fg', 'ui-panel-hover'],
   ['ui-alert', 'ui-alert-tint'], ['ui-ok', 'ui-ok-tint'],
 ] as const;
 
 const PAGES = { light: ['#fcfcfc', '#f5f5f5'], dark: ['#0f0f0f'] };
+
+it('mirrors the same icons in React and PHP', () => {
+  const php = /DIRECTIONAL = \[(.*)\]/.exec(readFileSync('src/Icons.php', 'utf8'));
+  expect(php![1]!.replaceAll("'", '').split(', ')).toEqual(DIRECTIONAL_ICONS);
+});
 
 describe('accents', () => {
   it('are the same list in CSS, React and PHP', () => {

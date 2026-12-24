@@ -4,8 +4,11 @@ namespace BWH\Ui\Tests\Feature;
 
 use BWH\Ui\Accent;
 use BWH\Ui\Icons;
+use BWH\Ui\Localization;
 use BWH\Ui\Tests\TestCase;
+use Illuminate\Support\Facades\Lang;
 use Illuminate\View\ViewException;
+use PHPUnit\Framework\Attributes\TestWith;
 
 class ComponentsTest extends TestCase
 {
@@ -13,6 +16,33 @@ class ComponentsTest extends TestCase
     {
         $this->assertSame('', trim((string) $this->blade('<x-ui::count :value="0" /><x-ui::count :value="null" />')));
         $this->blade('<x-ui::count :value="1234" label="waiting for review" />')->assertSee('1,234')->assertSee('waiting for review');
+    }
+
+    #[TestWith(['es_MX', '1,234,567 en espera'])]
+    #[TestWith(['es-MX', '1,234,567 en espera'])]
+    #[TestWith(['en_GB', '1,234,567 waiting'])]
+    #[TestWith(['da', '1.234.567 waiting'])]
+    public function test_a_count_follows_the_locale(string $locale, string $text): void
+    {
+        $this->app->setLocale($locale);
+        $this->assertSame($text, strip_tags(trim((string) $this->blade('<x-ui::count :value="1234567" />'))));
+    }
+
+    public function test_a_locale_finds_the_same_language_as_in_react(): void
+    {
+        foreach (json_decode((string) file_get_contents(__DIR__.'/../fixtures/match-locale.json'), true, flags: JSON_THROW_ON_ERROR) as [$locale, $available, $expected]) {
+            $this->assertSame($expected, Localization::match($locale, $available), $locale);
+        }
+    }
+
+    public function test_an_application_can_replace_a_word_and_change_it_with_the_number(): void
+    {
+        $this->app->setLocale('fr_CA');
+        Lang::addLines(['ui.waiting' => 'à traiter'], 'fr', 'ui');
+        $this->blade('<x-ui::count :value="2" />')->assertSee('à traiter');
+        $this->blade('<x-ui::row-link href="/" label="Reports" :count="1" :count-label="$label" />', [
+            'label' => fn (int $count): string => $count === 1 ? 'one report' : 'more reports',
+        ])->assertSee('one report');
     }
 
     public function test_the_navigation_takes_something_before_its_links(): void

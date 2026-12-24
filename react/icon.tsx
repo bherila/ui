@@ -4,6 +4,9 @@ export type IconName = keyof typeof icons;
 
 export const ICON_NAMES = Object.keys(icons) as IconName[];
 
+/** Outlines that point along the text, so they are mirrored where it runs from right to left. */
+export const DIRECTIONAL_ICONS: readonly IconName[] = ['arrow-left', 'chevron-right', 'log-out'];
+
 interface IconProps {
   name: IconName;
   className?: string;
@@ -21,6 +24,7 @@ export function Icon({ name, className }: IconProps) {
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
+      data-directional={DIRECTIONAL_ICONS.includes(name) ? '' : undefined}
       className={classes('ui-icon', className)}
     >
       {icons[name].map((path) => <path key={path} d={path} />)}

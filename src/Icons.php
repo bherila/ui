@@ -10,6 +10,9 @@ final class Icons
     /** @var array<string, list<string>>|null */
     private static ?array $icons = null;
 
+    /** Outlines that point along the text, so they are mirrored where it runs from right to left. */
+    public const DIRECTIONAL = ['arrow-left', 'chevron-right', 'log-out'];
+
     /** @return list<string> */
     public static function names(): array
     {

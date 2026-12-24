@@ -1,21 +1,28 @@
 import type { ReactNode } from 'react';
 
 import { classes, Icon, type IconName } from './icon';
+import { formatCount, text, useLocale } from './locale';
 
 export type Tone = 'accent' | 'alert' | 'ok';
+
+/** Words that are the same for every number, or a function of it for a language where they are not. */
+export type CountLabel = string | ((count: number) => string);
 
 interface CountProps {
   /** Nothing is shown for 0, or when the number is not known. */
   value: number | null | undefined;
-  /** Read out after the number. */
-  label?: string;
+  /** Read out after the number. "waiting", in the page's language, if left out. */
+  label?: CountLabel;
 }
 
 /** A number that is waiting for someone. Not for totals or statistics. */
-export function Count({ value, label = 'waiting' }: CountProps) {
+export function Count({ value, label }: CountProps) {
+  const locale = useLocale();
   if (!value) return null;
 
-  return <span className="ui-count">{value.toLocaleString('en-US')}<span className="ui-sr-only"> {label}</span></span>;
+  const words = typeof label === 'function' ? label(value) : label ?? text('waiting', locale);
+
+  return <span className="ui-count">{formatCount(value, locale)}<span className="ui-sr-only"> {words}</span></span>;
 }
 
 interface IconTileProps {
@@ -55,10 +62,22 @@ interface RowLinkProps {
   icon?: IconName;
   tone?: Tone;
   count?: number | null;
-  countLabel?: string;
+  countLabel?: CountLabel;
 }
 
-/** One link of a `<ul className="ui-rows">`. */
+interface RowsProps {
+  /** Names the list, where no heading above it does. */
+  label?: string;
+  children?: ReactNode;
+  className?: string;
+}
+
+/** A list of links. `role` keeps it a list in Safari, which drops one without markers. */
+export function Rows({ label, children, className }: RowsProps) {
+  return <ul role="list" aria-label={label} className={classes('ui-rows', className)}>{children}</ul>;
+}
+
+/** One link of `<Rows>`. */
 export function RowLink({ href, label, description, icon, tone, count, countLabel }: RowLinkProps) {
   return (
     <li>

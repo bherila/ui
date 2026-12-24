@@ -16,9 +16,10 @@ enum Accent: string
 
     public const DEFAULT = self::Ocean;
 
+    /** Its name for a picker, in the application's locale. */
     public function label(): string
     {
-        return $this->name;
+        return Localization::text("accents.{$this->value}");
     }
 
     /** The stored or configured accent, or the default for anything that is not one. */
