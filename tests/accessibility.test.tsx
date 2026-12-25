@@ -2,7 +2,7 @@ import { cleanup, render, screen, within } from '@testing-library/react';
 import axe from 'axe-core';
 import { afterEach, expect, it } from 'vitest';
 
-import { type NavMenuProps, PageHeader, RowLink, Rows, Shell, SkipLink } from '../react';
+import { type NavMenuProps, PageHeader, Panel, PickList, PickRow, Pill, RowLink, Rows, SearchField, Shell, SkipLink, tabIds, Tabs } from '../react';
 import fixture from './fixtures/components.json';
 
 afterEach(cleanup);
@@ -15,6 +15,12 @@ function page(): HTMLElement {
         <Shell {...fixture.nav as NavMenuProps}>
           <PageHeader {...fixture.header} />
           <Rows label="Waiting"><RowLink {...fixture.row as Parameters<typeof RowLink>[0]} /></Rows>
+          <Panel compact>
+            <SearchField label="Search people" />
+            <PickList label="People"><PickRow selected>Alex <Pill tone="ok">Active</Pill></PickRow></PickList>
+          </Panel>
+          <Tabs label="Alex" idPrefix="person" items={[{ id: 'access', label: 'Access' }, { id: 'profile', label: 'Profile' }]} value="access" onChange={() => undefined} />
+          <div role="tabpanel" id={tabIds('person', 'access').panel} aria-labelledby={tabIds('person', 'access').tab}>Groups</div>
         </Shell>
       </main>
     </>,

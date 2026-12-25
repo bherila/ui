@@ -51,7 +51,8 @@ const PAIRS = [
   ['ui-fg', 'ui-panel'], ['ui-fg-muted', 'ui-panel'], ['ui-fg', 'ui-panel-hover'], ['ui-fg-muted', 'ui-panel-hover'], ['ui-heading', 'ui-panel'],
   // Also the ring around a row that has focus.
   ['ui-tint-fg', 'ui-panel'], ['ui-tint-fg', 'ui-panel-hover'],
-  ['ui-alert', 'ui-alert-tint'], ['ui-ok', 'ui-ok-tint'],
+  ['ui-alert', 'ui-alert-tint'], ['ui-ok', 'ui-ok-tint'], ['ui-warn', 'ui-warn-tint'],
+  ['ui-fg', 'ui-card'], ['ui-fg-muted', 'ui-card'], ['ui-title', 'ui-card'], ['ui-heading', 'ui-card'], ['ui-tint-fg', 'ui-card'],
 ] as const;
 
 const PAGES = { light: ['#fcfcfc', '#f5f5f5'], dark: ['#0f0f0f'] };

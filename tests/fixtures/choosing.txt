@@ -1,0 +1,28 @@
+div class="ui-panel" data-compact=""
+  div class="ui-search"
+    svg aria-hidden="true" class="ui-icon" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"
+      path d="m21 21-4.34-4.34"
+      path d="M3 11a8 8 0 1 0 16 0a8 8 0 1 0 -16 0"
+    input aria-label="Search people" class="ui-search-input" name="q" placeholder="Name or email" type="search" value="Alex"
+  div class="ui-search"
+    svg aria-hidden="true" class="ui-icon" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"
+      path d="m21 21-4.34-4.34"
+      path d="M3 11a8 8 0 1 0 16 0a8 8 0 1 0 -16 0"
+    input aria-label="Search groups" class="ui-search-input" placeholder="Search groups" type="search"
+  ul aria-label="People" class="ui-pick-list" role="list"
+    li
+      a aria-current="true" class="ui-pick ui-pick-row" href="/people/1" id="person-1"
+        "Alex"
+        span class="ui-pill" data-tone="ok"
+          "Active"
+    li
+      a class="ui-pick ui-pick-row" href="/people/2"
+        "Blair"
+        span class="ui-pill" data-tone="neutral"
+          "Admin"
+    li
+      button aria-current="true" class="ui-pick ui-pick-row" type="button"
+        "Casey"
+    li
+      button class="ui-pick ui-pick-row" disabled="" type="button"
+        "Drew"
