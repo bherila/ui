@@ -5,10 +5,13 @@
   --color-ui-line: var(--ui-line);
   --color-ui-panel: var(--ui-panel);
   --color-ui-panel-hover: var(--ui-panel-hover);
+  --color-ui-card: var(--ui-card);
   --color-ui-alert: var(--ui-alert);
   --color-ui-alert-tint: var(--ui-alert-tint);
   --color-ui-ok: var(--ui-ok);
   --color-ui-ok-tint: var(--ui-ok-tint);
+  --color-ui-warn: var(--ui-warn);
+  --color-ui-warn-tint: var(--ui-warn-tint);
   --color-ui-bar: var(--ui-bar);
   --color-ui-bar-line: var(--ui-bar-line);
   --color-ui-side: var(--ui-side);

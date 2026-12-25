@@ -13,10 +13,14 @@
     --ui-line: #d4d4d8;
     --ui-panel: #f4f4f5;
     --ui-panel-hover: #e9e9ec;
+    /* Behind an outlined panel. An application whose cards have another color can set its own. */
+    --ui-card: #ffffff;
     --ui-alert: #b91c1c;
     --ui-alert-tint: #fde3e3;
     --ui-ok: #166534;
     --ui-ok-tint: #dcf5e4;
+    --ui-warn: #854d0e;
+    --ui-warn-tint: #fdf0c8;
     /* Height of anything sticky above the sidebar. */
     --ui-shell-top: 0rem;
     --ui-sidebar-width: 17rem;
@@ -29,10 +33,13 @@
     --ui-line: #333333;
     --ui-panel: #1b1b1d;
     --ui-panel-hover: #27272a;
+    --ui-card: #171717;
     --ui-alert: #f87171;
     --ui-alert-tint: #3a1c1c;
     --ui-ok: #4ade80;
     --ui-ok-tint: #17301f;
+    --ui-warn: #fbbf24;
+    --ui-warn-tint: #35280c;
   }
 }
 
@@ -238,6 +245,181 @@
     color: var(--ui-fg-muted);
   }
 
+  /* ---- Choosing from a list ---- */
+
+  .ui-panel {
+    border: 1px solid var(--ui-line);
+    border-radius: 0.75rem;
+    background-color: var(--ui-card);
+    padding: 1.25rem;
+  }
+
+  .ui-panel[data-compact] {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 0.75rem;
+  }
+
+  .ui-search {
+    position: relative;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .ui-search > .ui-icon {
+    position: absolute;
+    inset-block-start: 0.5625rem;
+    inset-inline-start: 0.625rem;
+    color: var(--ui-fg-muted);
+    pointer-events: none;
+  }
+
+  .ui-search-input {
+    box-sizing: border-box;
+    width: 100%;
+    height: 2.25rem;
+    border: 1px solid var(--ui-line);
+    border-radius: 0.375rem;
+    background-color: transparent;
+    color: var(--ui-fg);
+    padding: 0.25rem 0.75rem;
+    padding-inline-start: 2.25rem;
+    /* Safari on a phone zooms in on a field with smaller text. */
+    font-size: 1rem;
+    line-height: 1.5rem;
+  }
+
+  .ui-search-input::placeholder {
+    color: var(--ui-fg-muted);
+    opacity: 1;
+  }
+
+  .ui-pick-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .ui-pick-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 2.75rem;
+    border: 0;
+    border-radius: 0.5rem;
+    background-color: transparent;
+    color: var(--ui-fg);
+    padding: 0.5rem;
+    font: inherit;
+    text-align: start;
+    text-decoration: none;
+  }
+
+  /*
+   * Anything to choose: a row, an option, a table row or a checkbox's label. Muted text is too faint
+   * on some accents' colors, so it takes the text color there.
+   */
+  .ui-pick {
+    cursor: pointer;
+  }
+
+  .ui-pick:is(:disabled, [aria-disabled='true']) {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+
+  .ui-pick:not(:disabled, [aria-disabled='true']):hover {
+    --ui-fg-muted: var(--ui-fg);
+    background-color: var(--ui-tint);
+    text-decoration: none;
+  }
+
+  .ui-pick:is([aria-current='true'], [aria-current='page'], [aria-selected='true'], :has([aria-current='true'])) {
+    --ui-fg-muted: var(--ui-fg);
+    background-color: var(--ui-selected);
+  }
+
+  .ui-pill {
+    flex-shrink: 0;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    padding: 0.0625rem 0.5rem;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    line-height: 1rem;
+    white-space: nowrap;
+  }
+
+  /* Never see-through: a pill has to be readable on a chosen row too. */
+  .ui-pill[data-tone='neutral'] {
+    border-color: var(--ui-line);
+    background-color: var(--ui-card);
+    color: var(--ui-fg);
+  }
+
+  .ui-pill[data-tone='accent'] {
+    border-color: var(--ui-tint-fg);
+    background-color: var(--ui-tint);
+    color: var(--ui-tint-fg);
+  }
+
+  .ui-pill[data-tone='alert'] {
+    background-color: var(--ui-alert-tint);
+    color: var(--ui-alert);
+  }
+
+  .ui-pill[data-tone='ok'] {
+    background-color: var(--ui-ok-tint);
+    color: var(--ui-ok);
+  }
+
+  .ui-pill[data-tone='warn'] {
+    background-color: var(--ui-warn-tint);
+    color: var(--ui-warn);
+  }
+
+  /* ---- Tabs ---- */
+
+  /* It scrolls sideways instead of widening the page on a phone. */
+  .ui-tabs {
+    display: flex;
+    gap: 0.25rem;
+    overflow-x: auto;
+    border-bottom: 1px solid var(--ui-line);
+  }
+
+  .ui-tab {
+    flex-shrink: 0;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background-color: transparent;
+    color: var(--ui-fg-muted);
+    cursor: pointer;
+    padding: 0.5rem 0.75rem;
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.25rem;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .ui-tab:hover {
+    color: var(--ui-fg);
+    text-decoration: none;
+  }
+
+  .ui-tab:is([aria-selected='true'], [aria-current='page']) {
+    border-bottom-color: var(--ui-tint-fg);
+    color: var(--ui-fg);
+  }
+
   /* ---- Navigation ---- */
 
   .ui-nav {
@@ -305,6 +487,10 @@
   }
 
   .ui-row:focus-visible,
+  .ui-pick:focus-visible,
+  .ui-pick:has(:focus-visible),
+  .ui-tab:focus-visible,
+  .ui-search-input:focus-visible,
   .ui-nav-link:focus-visible,
   .ui-nav-menu > summary:focus-visible {
     outline: 2px solid var(--ui-tint-fg);
@@ -381,6 +567,12 @@
     outline: none;
   }
 
+  @media (width >= 48rem) {
+    .ui-search-input {
+      font-size: 0.875rem;
+    }
+  }
+
   @media (width >= 64rem) {
     .ui-shell {
       display: grid;
@@ -434,11 +626,33 @@
 
   /* High contrast modes replace every background, so draw what only a background shows. */
   @media (forced-colors: active) {
+    .ui-pick:is([aria-current='true'], [aria-current='page'], [aria-selected='true'], :has([aria-current='true'])),
     .ui-nav-link[aria-current='page'] {
       forced-color-adjust: none;
       background-color: SelectedItem;
       color: SelectedItemText;
       outline-color: SelectedItemText;
+    }
+
+    .ui-pick:is([aria-current='true'], [aria-current='page'], [aria-selected='true'], :has([aria-current='true'])) {
+      --ui-fg-muted: SelectedItemText;
+    }
+
+    /* A pill stays apart from the chosen row it is on. */
+    .ui-pill[data-tone] {
+      forced-color-adjust: none;
+      border-color: CanvasText;
+      background-color: Canvas;
+      color: CanvasText;
+    }
+
+    /* A see-through border shows in these modes. */
+    .ui-tab:not([aria-selected='true'], [aria-current='page']) {
+      border-bottom-color: Canvas;
+    }
+
+    .ui-tab:is([aria-selected='true'], [aria-current='page']) {
+      border-bottom-color: Highlight;
     }
 
     /* These modes leave an icon's color alone, so it has to follow its link's. */
