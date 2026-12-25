@@ -55,6 +55,16 @@
         "default": "./dist/locale.cjs"
       }
     },
+    "./pwa": {
+      "import": {
+        "types": "./dist/pwa.d.ts",
+        "default": "./dist/pwa.js"
+      },
+      "require": {
+        "types": "./dist/pwa.d.cts",
+        "default": "./dist/pwa.cjs"
+      }
+    },
     "./ui.css": "./css/ui.css",
     "./tailwind.css": "./css/tailwind.css",
     "./package.json": "./package.json"

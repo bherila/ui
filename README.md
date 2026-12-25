@@ -35,6 +35,31 @@ The styles are plain CSS in Tailwind's `base` and `components` layers, so your u
 colors apply under a `dark` class. Nothing uses inline styles or a script, so a strict content
 security policy needs no exception.
 
+## Web app installation
+
+`bwh-ui/pwa` lets the page offer installation with its own buttons and text. Start listening once
+before rendering so the page can capture a browser offer even before the button mounts.
+
+```tsx
+import { useSyncExternalStore } from 'react';
+import { installOffer, watchInstall } from 'bwh-ui/pwa';
+
+const stop = watchInstall(); // Call stop() when the app shuts down.
+
+function Install() {
+  const offer = useSyncExternalStore(installOffer.subscribe, installOffer.get);
+  if (offer.kind === 'button') return <button type="button" onClick={offer.install}>Install</button>;
+  if (offer.kind === 'help') return <a href="/install">How to install</a>;
+  return null;
+}
+```
+
+Only a click opens the browser prompt. Each offer works once. While the dialog is open the state
+is `pending`. Acceptance or an `appinstalled` event sets `installed`, which also covers a standalone
+window. Dismissal or an error restores `help` until a new offer arrives. `isInstalled()` checks
+the current window's standalone mode. `isAppleMobile()` helps choose instructions for iPhones
+and iPads. The application supplies the manifest, service worker and any dismissal preferences.
+
 ## Accents
 
 Ocean (the default), Forest, Jade, Amber, Rust, Plum, Rose and Mono. Set one on the page:
