@@ -1,7 +1,7 @@
 # BWH UI
 
 The look shared by the BWH applications: site accents, a sidebar with a phone menu, page headers,
-counts and icons. Everything comes as Blade components and as React components, with the same
+lists to choose from, tabs, counts and icons. Everything comes as Blade components and as React components, with the same
 markup and the same stylesheet, so a page can use either.
 
 This repository holds three packages. The first two are always released with the same version:
@@ -12,8 +12,8 @@ This repository holds three packages. The first two are always released with the
   React. It has its own version and stays headless: it does not depend on the other two, and an
   application gives it its own buttons and fields.
 
-Applications keep their own buttons, dialogs and form controls. The rest of this page is about
-`bherila/ui` and `bwh-ui`.
+Applications keep their own buttons, dialogs and form controls, other than the search field. The rest
+of this page is about `bherila/ui` and `bwh-ui`.
 
 ## Install
 
@@ -61,10 +61,42 @@ can show `<span class="ui-swatch" data-accent="forest"></span>`. The list for a 
 | `<x-ui::page-header>` | `<PageHeader>` | The page's `h1`, a description and actions |
 | `<x-ui::rows>` | `<Rows>` | A list of links, such as a work queue |
 | `<x-ui::row-link>` | `<RowLink>` | One link of that list |
+| `<x-ui::panel>` | `<Panel>` | An outlined box; `compact` is for a list to choose from |
+| `<x-ui::search-field>` | `<SearchField>` | A search field with its icon; `label` says what it searches |
+| `<x-ui::pick-list>` | `<PickList>` | A list to choose one thing from |
+| `<x-ui::pick-row>` | `<PickRow>` | One choice: a link with `href`, otherwise a button; `selected` marks the current one |
+| `<x-ui::pill>` | `<Pill>` | A short state; `tone` is `neutral`, `accent`, `ok`, `warn` or `alert` |
+| | `<Tabs>` | A row of tabs, with arrow keys; `tabIds` has the ids for the panels |
 | `<x-ui::count>` | `<Count>` | A number that is waiting for someone; nothing for 0 or null |
 | `<x-ui::icon-tile>` | `<IconTile>` | An icon on a tint; `tone` is `accent`, `alert` or `ok` |
 | `<x-ui::icon>` | `<Icon>` | An outline from `resources/icons.json` |
 | `<x-ui::skip-link>` | `<SkipLink>` | Takes a keyboard past the bars and the sidebar |
+
+A list beside the details of what is chosen in it:
+
+```tsx
+<Panel compact>
+  <SearchField label="Search people" value={search} onChange={(event) => setSearch(event.target.value)} />
+  <PickList label="People">
+    {people.map((person) => (
+      <PickRow key={person.id} selected={person.id === chosen} onClick={() => setChosen(person.id)}>
+        <span className="ui-row-text">{person.name}</span>
+        <Pill tone="ok">Active</Pill>
+      </PickRow>
+    ))}
+  </PickList>
+</Panel>
+```
+
+These parts only draw: searching, loading and what a choice does stay in the application.
+
+Something else to choose, such as an `option`, a table row or a checkbox's label, gets the same
+colors from the `ui-pick` class. It follows `aria-current` and `aria-selected`. Muted text is too
+faint on some accents, so in a chosen row `--ui-fg-muted` is the text color. An application with a
+muted color of its own points it there, as in `.ui-pick { --color-muted-foreground: var(--ui-fg-muted) }`.
+
+`ui-tabs` and `ui-tab` also draw a `<nav>` of links as tabs, with `aria-current="page"` on one.
+`--ui-card` is the background of a panel, white or `#171717`; set it to match an application's own cards.
 
 Navigation takes the same data in both:
 

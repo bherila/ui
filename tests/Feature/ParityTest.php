@@ -23,6 +23,19 @@ class ParityTest extends TestCase
                 <x-ui::page-header :title="$header['title']" :description="$header['description']"><x-slot:actions><a href="/admin">Refresh</a></x-slot:actions></x-ui::page-header>
                 BLADE],
             'rows' => ['rows', '<x-ui::rows label="Waiting"><x-ui::row-link href="/" label="Home" /></x-ui::rows>'],
+            'choosing' => ['choosing', <<<'BLADE'
+                <x-ui::panel compact>
+                  <x-ui::search-field label="Search people" placeholder="Name or email" name="q" value="Alex" />
+                  <x-ui::search-field label="Search groups" />
+                  <x-ui::pick-list label="People">
+                    <x-ui::pick-row href="/people/1" selected id="person-1">Alex <x-ui::pill tone="ok">Active</x-ui::pill></x-ui::pick-row>
+                    <x-ui::pick-row href="/people/2">Blair <x-ui::pill>Admin</x-ui::pill></x-ui::pick-row>
+                    <x-ui::pick-row selected>Casey</x-ui::pick-row>
+                    <x-ui::pick-row disabled="">Drew</x-ui::pick-row>
+                  </x-ui::pick-list>
+                </x-ui::panel>
+                BLADE],
+            'panel' => ['panel', '<x-ui::panel class="details">Details</x-ui::panel>'],
             'every locale' => ['locales', <<<'BLADE'
                 @foreach (\BWH\Ui\Localization::LANGUAGES as $locale => $name)
                   @php(app()->setLocale($locale))

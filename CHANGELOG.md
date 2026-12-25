@@ -3,6 +3,15 @@
 Notable changes per release of `bherila/ui` and `bwh-ui`, which always have the same version.
 `bwh-auth` has [its own](packages/auth/CHANGELOG.md).
 
+## Unreleased
+
+New, for a list beside the details of what is chosen in it: `Panel`, `SearchField`, `PickList`,
+`PickRow` and `Pill`, in Blade and React, and `Tabs` with `tabIds` in React. The `ui-pick` class gives
+anything else to choose the same colors. Chosen things take the site accent, with readable text in
+every one.
+
+New colors: `--ui-card` for a panel, and `--ui-warn` with `--ui-warn-tint`. All have a Tailwind utility.
+
 ## v0.2.1 - 2026-12-24
 
 The components' own words come in English, Spanish, French, and Simplified and Traditional Chinese,

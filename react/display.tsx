@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { ComponentPropsWithoutRef, ReactNode } from 'react';
 
 import { classes, Icon, type IconName } from './icon';
 import { formatCount, text, useLocale } from './locale';
@@ -32,6 +32,19 @@ interface IconTileProps {
 
 export function IconTile({ name, tone = 'accent' }: IconTileProps) {
   return <span className="ui-tile" data-tone={tone}><Icon name={name} /></span>;
+}
+
+export type PillTone = Tone | 'neutral' | 'warn';
+
+interface PillProps extends ComponentPropsWithoutRef<'span'> {
+  tone?: PillTone;
+  /** The state in words: the color alone tells nobody. */
+  children: ReactNode;
+}
+
+/** A short state, such as "Active". */
+export function Pill({ tone = 'neutral', className, ...props }: PillProps) {
+  return <span {...props} className={classes('ui-pill', className)} data-tone={tone} />;
 }
 
 interface PageHeaderProps {
