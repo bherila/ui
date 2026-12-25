@@ -334,7 +334,8 @@
     opacity: 0.6;
   }
 
-  .ui-pick:not(:disabled, [aria-disabled='true']):hover {
+  /* `:where` keeps this weaker than the chosen state below, so a chosen row stays so under the pointer. */
+  .ui-pick:where(:not(:disabled, [aria-disabled='true'])):hover {
     --ui-fg-muted: var(--ui-fg);
     background-color: var(--ui-tint);
     text-decoration: none;
