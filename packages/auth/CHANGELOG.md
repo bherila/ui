@@ -3,6 +3,37 @@
 Notable changes to `bwh-auth`. Earlier releases are described in the README's version sections
 and on the GitHub releases page.
 
+## Unreleased
+
+Every component comes in English (`en`), Spanish (`es`), French (`fr`), and Simplified (`zh-Hans`) and
+Traditional (`zh-Hant`) Chinese. An English page keeps its words, with the two exceptions below.
+
+- The language is `<html lang>`, and regional codes find the closest one: `fr-CA` has French, `zh-TW`
+  has Traditional Chinese, and a language without words of its own has English. A `LocaleProvider`,
+  from this package or from `bwh-ui`, sets another for the components inside it.
+- Every text can be replaced. New `copy` prop on `ApiCredentialsSection`, `ScopePicker`, `PasskeySection`,
+  `PasskeyLoginButton`, `InvitationTree`, `SignInHistory`, `AuthBrowserHelp` and the login and password
+  forms. `EmailCodeForm` and `TwoFactorForm` have `failedMessage` and `resendFailedMessage`, and
+  `TwoFactorForm` has `reportFailedMessage`. Props that already replaced a text still win.
+- Durations, counts and plurals are written as the language writes them. Dates are in the page's
+  language instead of the browser's; the region still comes from the browser, so a page in `en` shows
+  24/12/2026 to a British reader and 12/24/2026 to an American one.
+- `authenticateWithPasskey`, `registerPasskey`, `confirmPasskey`, `confirmPasswordForPasskey`,
+  `getDefaultPasskeyName` and `describeDuration` take a `locale`, which defaults to the page's.
+
+Two English texts changed. When a person closes the browser's passkey prompt, or it times out, the
+message is "The passkey request was closed or timed out. Please try again.", and for a device that
+already has one, "This device already has a passkey for your account." They replace the browser's own
+sentences for developers. The errors are still `DOMException`s with the same `name`. An HTTP 429
+without a JSON body no longer says "Too Many Attempts." but the usual sentence.
+
+Fixes:
+
+- `PasskeySection` asks once for a list that cannot be loaded. An inline `onError` that rendered its
+  parent made it repeat the request without end.
+- `ApiCredentialsSection` drops the secrets it shows when `indexUrl` changes to another account, also
+  one that arrives after the change.
+
 ## 0.12.0
 
 The source moved from `bherila/auth-react` to `packages/auth` in `bherila/ui`. The npm package keeps

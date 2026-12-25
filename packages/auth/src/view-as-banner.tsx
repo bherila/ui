@@ -1,5 +1,7 @@
 import * as React from 'react';
 
+import { dateLocale, useMessages } from './locale';
+import { viewAsBannerMessages } from './messages/view-as-banner';
 import type { AuthComponentSet } from './types';
 import { VISUALLY_HIDDEN } from './visually-hidden';
 import { getCsrfToken } from './webauthn-utils';
@@ -81,19 +83,6 @@ export interface ViewAsBannerCopy {
   stoppingLabel: string;
 }
 
-const DEFAULT_COPY: ViewAsBannerCopy = {
-  label: 'Viewing as another person',
-  title: (personName) => (personName ? `You're viewing as ${personName}` : "You're viewing as another person"),
-  viewedBy: (actorName) => `Opened by ${actorName}`,
-  reason: (reason) => `Reason: ${reason}`,
-  readOnly: 'Read-only: nothing you do here is saved or sent.',
-  endsIn: (remaining, at) => at ? `Ends in ${remaining} · ${at}` : `Ends in ${remaining}`,
-  endingSoon: 'Less than two minutes left.',
-  ended: 'This view has ended. Your next page load returns you to the identity provider.',
-  stopLabel: 'Stop viewing as',
-  stoppingLabel: 'Stopping…',
-};
-
 export type ViewAsBannerComponents = Pick<AuthComponentSet, 'Button'>;
 
 export interface ViewAsBannerProps {
@@ -107,22 +96,19 @@ export interface ViewAsBannerProps {
   personName?: string;
   /** The CSRF token; read from `<meta name="csrf-token">` after mount when omitted. */
   csrfToken?: string;
+  /** Replaces any of the texts, which otherwise follow the page's language. */
   copy?: Partial<ViewAsBannerCopy>;
   className?: string;
   /** Called once when the deadline passes while the page is open. */
   onExpire?: () => void;
   /** The clock, in milliseconds since the epoch. Defaults to `Date.now`. */
   now?: () => number;
-  /** The deadline in the viewer's time, for the countdown. Defaults to the browser's short time. */
+  /** The deadline in the viewer's time, for the countdown. Defaults to a short time in the page's language. */
   formatTime?: (deadline: Date) => string;
 }
 
 /** The last stretch before the deadline, when the banner carries `data-ending-soon`. */
 const VIEW_AS_ENDING_SOON_MS = 2 * 60 * 1000;
-
-function defaultFormatTime(deadline: Date): string {
-  return deadline.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-}
 
 /**
  * A form action that cannot execute script: a same-origin path, or an http(s) URL. A path that a
@@ -160,10 +146,11 @@ export function formatViewAsRemaining(milliseconds: number): string {
  * because the sign-out answers with a redirect to the identity provider that the browser must
  * follow. The countdown starts after mount, so server rendering and the first client render match.
  */
-export function ViewAsBanner({ components, viewAs, personName, csrfToken, copy = {}, className, onExpire, now = Date.now, formatTime = defaultFormatTime }: ViewAsBannerProps) {
+export function ViewAsBanner({ components, viewAs, personName, csrfToken, copy, className, onExpire, now = Date.now, formatTime }: ViewAsBannerProps) {
   if (!components?.Button) throw new Error('bwh-auth requires an injected Button component');
   const { Button } = components;
-  const text: ViewAsBannerCopy = { ...DEFAULT_COPY, ...copy };
+  const { locale, text } = useMessages(viewAsBannerMessages, copy);
+  const writeTime = formatTime ?? ((at: Date) => at.toLocaleTimeString(dateLocale(locale), { hour: 'numeric', minute: '2-digit' }));
   const [clock, setClock] = React.useState<number | null>(null);
   const [token, setToken] = React.useState(csrfToken ?? '');
   const [stopping, setStopping] = React.useState(false);
@@ -242,7 +229,7 @@ export function ViewAsBanner({ components, viewAs, personName, csrfToken, copy =
           <p role="status">{text.ended}</p>
         ) : clock !== null ? (
           <p role="timer">
-            <time dateTime={viewAs.expires_at}>{text.endsIn(formatViewAsRemaining(deadline - clock), formatTime(new Date(deadline)))}</time>
+            <time dateTime={viewAs.expires_at}>{text.endsIn(formatViewAsRemaining(deadline - clock), writeTime(new Date(deadline)))}</time>
           </p>
         ) : null}
         <p aria-live="polite" style={VISUALLY_HIDDEN} data-view-as-banner-live="">{endingSoon && !expired ? text.endingSoon : ''}</p>

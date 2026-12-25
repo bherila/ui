@@ -40,7 +40,7 @@ for (const peer of peers) {
     // Runtime values added since the baseline, then type-only exports added since it.
     const additions = ['AppSwitcher', 'AuthBrowserHelp', 'EmailCodeForm', 'FreshSignInRequiredError', 'PasswordConfirmationRequiredError', 'SIGN_IN_AUDIT_EVENTS', 'SignInHistory',
       'ViewAsBanner', 'confirmPasskey', 'confirmPasswordForPasskey', 'detectAuthBrowserIssues', 'formatViewAsRemaining',
-      'InvitationTree', 'invitationRows', 'emptyListSelection', 'listSelectionReducer', 'orderedSelection', 'selectionRange', 'useListSelection',
+      'LocaleProvider', 'InvitationTree', 'invitationRows', 'emptyListSelection', 'listSelectionReducer', 'orderedSelection', 'selectionRange', 'useListSelection',
       'parseAuthAuditLogPage', 'readAuthBrowserEnvironment', 'viewAsContextFrom'];
     const typeAdditions = ['type AppSwitcherConfig', 'type AppSwitcherProps', 'type AuthAuditEvent', 'type AuthAuditLogEntry', 'type AuthAuditLogPage', 'type AuthBrowserEnvironment',
       'type AuthBrowserHelpComponents', 'type AuthBrowserHelpCopy', 'type AuthBrowserHelpProps', 'type AuthBrowserIssue',
@@ -48,7 +48,10 @@ for (const peer of peers) {
       'type EmailCodeFormProps', 'type SignInHistoryComponents', 'type SignInHistoryProps', 'type SignInHistoryRequest', 'type TwoFactorFormProps',
       'type ViewAsBannerComponents', 'type ViewAsBannerCopy', 'type ViewAsBannerProps', 'type ViewAsContext',
       'type InvitationMember', 'type ListSelectionAction', 'type ListSelectionModifiers', 'type ListSelectionState', 'type UseListSelectionOptions', 'type UseListSelectionResult',
-      'type PasskeySectionProps', 'type PasskeySignInAgain'];
+      'type PasskeySectionProps', 'type PasskeySignInAgain',
+      'type ApiCredentialsSectionCopy', 'type AppSwitcherCopy', 'type AuthBrowserHelpActionsCopy', 'type ChangePasswordFormCopy', 'type InvitationTreeCopy',
+      'type LoginFormCopy', 'type PasskeyLoginButtonCopy', 'type PasskeySectionCopy', 'type PasswordResetRequestFormCopy', 'type ResetPasswordFormCopy',
+      'type ScopePickerCopy', 'type SignInHistoryCopy'];
     const expectedExports = [...baselineExports, ...additions, ...typeAdditions].sort();
     assert.deepEqual(readExports(installed, 'dist/index.d.ts'), expectedExports);
     assert.deepEqual(readExports(installed, 'dist/index.d.cts'), expectedExports);
@@ -87,6 +90,7 @@ for (const bundle of [esm, cjs]) {
   assert.match(renderToStaticMarkup(createElement(bundle.SignInHistory, { components })), /Loading sign-in history/);
   assert.equal(bundle.parseAuthAuditLogPage({ data: [] })?.data.length, 0);
   assert.match(renderToStaticMarkup(createElement(bundle.AppSwitcher, { components, config: { providerUrl: 'https://identity.example.test' } })), /Switch apps/);
+  assert.match(renderToStaticMarkup(createElement(bundle.LocaleProvider, { locale: 'zh_TW' }, createElement(bundle.AppSwitcher, { components, config: { providerUrl: 'https://identity.example.test' } }))), /切換應用程式/);
   // The countdown starts after mount; the server renders who is viewing and the stop form.
   const viewAs = bundle.viewAsContextFrom({ actor_name: 'Synthetic Support', reason: 'Packed check', expires_at: '2026-12-05T12:15:00Z', sign_out_url: '/logout' });
   assert.match(renderToStaticMarkup(createElement(bundle.ViewAsBanner, { components, viewAs, csrfToken: 'packed' })), /Opened by Synthetic Support.*action="[^"]*logout"/);

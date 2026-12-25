@@ -25,7 +25,7 @@ function setup({ register = 'none', remove = 'none' }: { register?: Refusal; rem
   const get = vi.fn();
   const create = vi.fn(async (_options: CredentialCreationOptions) => attestation);
   vi.stubGlobal('PublicKeyCredential', class {});
-  const browser = Object.create(navigator);
+  const browser = Object.create(navigator, { languages: { value: navigator.languages } });
   Object.defineProperty(browser, 'userAgent', { value: navigator.userAgent });
   Object.defineProperty(browser, 'credentials', { value: { get, create } });
   vi.stubGlobal('navigator', browser);

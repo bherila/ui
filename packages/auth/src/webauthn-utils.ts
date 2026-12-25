@@ -1,5 +1,7 @@
 import { throwIfAborted } from './abort-utils';
 import { defaultRateLimitMessage, parseRetryAfter, safeRedirectUrl } from './auth-request';
+import { currentLocale, messagesFor } from './locale';
+import { passkeyErrorMessages } from './messages/passkey-errors';
 import type { AuthEndpointConfig, AuthJsonResponse } from './types';
 
 export function getCsrfToken(explicitToken?: string): string {
@@ -39,9 +41,22 @@ export function isAbortError(error: unknown): boolean {
 }
 
 /** Explain a 429 as the other forms do, without reading a body that may not be JSON. */
-function assertNotRateLimited(response: Response): void {
+function assertNotRateLimited(response: Response, locale: string): void {
   if (response.status === 429) {
-    throw new Error(defaultRateLimitMessage(parseRetryAfter(response.headers?.get?.('Retry-After'))));
+    throw new Error(defaultRateLimitMessage(parseRetryAfter(response.headers?.get?.('Retry-After')), locale));
+  }
+}
+
+/**
+ * Explain a refusal by the browser's own prompt. Its message is for developers, and in the browser's
+ * language rather than the page's. The error's `name` stays, for a caller that checks it.
+ */
+async function prompt<T>(credential: Promise<T>, messages: Record<string, string>): Promise<T> {
+  try {
+    return await credential;
+  } catch (error: unknown) {
+    const name = error !== null && typeof error === 'object' && 'name' in error ? String(error.name) : '';
+    throw messages[name] === undefined ? error : new DOMException(messages[name], name);
   }
 }
 
@@ -51,6 +66,8 @@ interface AuthenticateWithPasskeyOptions {
   signal?: AbortSignal;
   /** Read after the browser ceremony, immediately before the sign-in request. */
   remember?: boolean | (() => boolean);
+  /** The language of the errors. Defaults to the page's, from `<html lang>`. */
+  locale?: string;
 }
 
 interface PasskeyAuthenticationResult {
@@ -62,6 +79,8 @@ interface RegisterPasskeyOptions {
   endpoints?: AuthEndpointConfig;
   name?: string;
   signal?: AbortSignal;
+  /** The language of the errors and of the default name. Defaults to the page's, from `<html lang>`. */
+  locale?: string;
 }
 
 interface PasskeyRegistrationResult {
@@ -72,12 +91,13 @@ interface ConditionalMediationPublicKeyCredentialConstructor {
   isConditionalMediationAvailable?: () => Promise<boolean>;
 }
 
-export function getDefaultPasskeyName(): string {
-  if (typeof window === 'undefined') return 'Passkey';
+export function getDefaultPasskeyName(locale: string = currentLocale()): string {
+  const text = messagesFor(passkeyErrorMessages, locale);
+  if (typeof window === 'undefined') return text.passkey;
 
   const ua = window.navigator.userAgent;
-  let browser = 'Unknown Browser';
-  let os = 'Unknown OS';
+  let browser = text.unknownBrowser;
+  let os = text.unknownSystem;
 
   if (ua.includes('Firefox')) browser = 'Firefox';
   else if (ua.includes('Edg')) browser = 'Edge';
@@ -90,7 +110,7 @@ export function getDefaultPasskeyName(): string {
   else if (ua.includes('iPhone') || ua.includes('iPad')) os = 'iOS';
   else if (ua.includes('Linux')) os = 'Linux';
 
-  return `Passkey (${browser} on ${os})`;
+  return text.deviceName(browser, os);
 }
 
 export async function isConditionalMediationAvailable(): Promise<boolean> {
@@ -106,7 +126,8 @@ export async function isConditionalMediationAvailable(): Promise<boolean> {
   }
 }
 
-export async function authenticateWithPasskey({ endpoints = {}, mediation, signal, remember }: AuthenticateWithPasskeyOptions = {}): Promise<PasskeyAuthenticationResult> {
+export async function authenticateWithPasskey({ endpoints = {}, mediation, signal, remember, locale = currentLocale() }: AuthenticateWithPasskeyOptions = {}): Promise<PasskeyAuthenticationResult> {
+  const text = messagesFor(passkeyErrorMessages, locale);
   const authOptionsUrl = endpoints.passkeyAuthOptions ?? '/api/passkeys/auth/options';
   const authUrl = endpoints.passkeyAuth ?? '/api/passkeys/auth';
 
@@ -120,9 +141,9 @@ export async function authenticateWithPasskey({ endpoints = {}, mediation, signa
     signal,
   });
 
-  assertNotRateLimited(optRes);
+  assertNotRateLimited(optRes, locale);
   if (!optRes.ok) {
-    throw new Error('Failed to get authentication options');
+    throw new Error(text.signInOptionsFailed);
   }
 
   const options = await optRes.json();
@@ -136,10 +157,10 @@ export async function authenticateWithPasskey({ endpoints = {}, mediation, signa
     })),
   };
 
-  const credential = await navigator.credentials.get({ publicKey, mediation, signal });
+  const credential = await prompt(navigator.credentials.get({ publicKey, mediation, signal }), { NotAllowedError: text.dismissed });
   throwIfAborted(signal);
   if (!credential || credential.type !== 'public-key') {
-    throw new Error('No passkey selected');
+    throw new Error(text.noneSelected);
   }
 
   const pkCredential = credential as PublicKeyCredential;
@@ -170,11 +191,11 @@ export async function authenticateWithPasskey({ endpoints = {}, mediation, signa
     signal,
   });
 
-  assertNotRateLimited(authRes);
+  assertNotRateLimited(authRes, locale);
   if (!authRes.ok) {
     const refusal = await authRes.json().catch(() => null);
     throwIfAborted(signal);
-    throw new Error(refusal?.error || refusal?.message || 'Authentication failed');
+    throw new Error(refusal?.error || refusal?.message || text.signInFailed);
   }
   const result = await authRes.json();
 
@@ -186,8 +207,8 @@ export async function authenticateWithPasskey({ endpoints = {}, mediation, signa
 }
 
 export class PasswordConfirmationRequiredError extends Error {
-  constructor() {
-    super('Confirm your identity before adding a passkey.');
+  constructor(message: string = messagesFor(passkeyErrorMessages, currentLocale()).confirmFirst) {
+    super(message);
     this.name = 'PasswordConfirmationRequiredError';
   }
 }
@@ -209,12 +230,12 @@ export class FreshSignInRequiredError extends Error {
   }
 }
 
-async function assertPasskeyResponse(response: Response, fallback: string): Promise<void> {
+async function assertPasskeyResponse(response: Response, fallback: string, locale: string): Promise<void> {
   if (response.ok) return;
-  assertNotRateLimited(response);
+  assertNotRateLimited(response, locale);
   const result = await response.json().catch(() => null) as { error?: unknown; message?: unknown; purpose?: unknown } | null;
   if (response.status === 423 && result?.error === 'password_confirmation_required') {
-    throw new PasswordConfirmationRequiredError();
+    throw new PasswordConfirmationRequiredError(messagesFor(passkeyErrorMessages, locale).confirmFirst);
   }
   if (response.status === 403 && result?.error === 'fresh_sign_in_required') {
     throw new FreshSignInRequiredError(
@@ -226,10 +247,11 @@ async function assertPasskeyResponse(response: Response, fallback: string): Prom
   throw new Error(message);
 }
 
-export async function confirmPasswordForPasskey({ password, endpoints = {}, signal }: {
+export async function confirmPasswordForPasskey({ password, endpoints = {}, signal, locale = currentLocale() }: {
   password: string;
   endpoints?: AuthEndpointConfig;
   signal?: AbortSignal;
+  locale?: string;
 }): Promise<void> {
   throwIfAborted(signal);
   const response = await fetch(endpoints.confirmPassword ?? '/api/auth/confirm-password', {
@@ -238,24 +260,26 @@ export async function confirmPasswordForPasskey({ password, endpoints = {}, sign
     body: JSON.stringify({ password }),
     signal,
   });
-  await assertPasskeyResponse(response, 'Password confirmation failed');
+  await assertPasskeyResponse(response, messagesFor(passkeyErrorMessages, locale).passwordNotConfirmed, locale);
   throwIfAborted(signal);
 }
 
-export async function confirmPasskey({ endpoints = {}, signal }: {
+export async function confirmPasskey({ endpoints = {}, signal, locale = currentLocale() }: {
   endpoints?: AuthEndpointConfig;
   signal?: AbortSignal;
+  locale?: string;
 } = {}): Promise<void> {
+  const text = messagesFor(passkeyErrorMessages, locale);
   throwIfAborted(signal);
   const headers = { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': getCsrfToken(endpoints.csrfToken) };
   const response = await fetch(endpoints.passkeyConfirmOptions ?? '/api/passkeys/confirm/options', { method: 'POST', headers, signal });
-  await assertPasskeyResponse(response, 'Failed to get confirmation options');
+  await assertPasskeyResponse(response, text.confirmOptionsFailed, locale);
   const options = await response.json();
   throwIfAborted(signal);
   if (!Array.isArray(options.allowCredentials) || options.allowCredentials.length === 0) {
-    throw new Error('No existing passkey is available for this account.');
+    throw new Error(text.noneAvailable);
   }
-  const credential = await navigator.credentials.get({
+  const credential = await prompt(navigator.credentials.get({
     publicKey: {
       ...options,
       challenge: base64urlToArrayBuffer(options.challenge),
@@ -263,9 +287,9 @@ export async function confirmPasskey({ endpoints = {}, signal }: {
       userVerification: 'required',
     },
     signal,
-  });
+  }), { NotAllowedError: text.dismissed });
   throwIfAborted(signal);
-  if (!credential || credential.type !== 'public-key') throw new Error('No passkey selected');
+  if (!credential || credential.type !== 'public-key') throw new Error(text.noneSelected);
   const key = credential as PublicKeyCredential;
   const assertion = key.response as AuthenticatorAssertionResponse;
   const result = await fetch(endpoints.passkeyConfirm ?? '/api/passkeys/confirm', {
@@ -280,14 +304,15 @@ export async function confirmPasskey({ endpoints = {}, signal }: {
       },
     } }),
   });
-  await assertPasskeyResponse(result, 'Passkey confirmation failed');
+  await assertPasskeyResponse(result, text.confirmFailed, locale);
   throwIfAborted(signal);
 }
 
-export async function registerPasskey({ endpoints = {}, name, signal }: RegisterPasskeyOptions = {}): Promise<PasskeyRegistrationResult> {
+export async function registerPasskey({ endpoints = {}, name, signal, locale = currentLocale() }: RegisterPasskeyOptions = {}): Promise<PasskeyRegistrationResult> {
+  const text = messagesFor(passkeyErrorMessages, locale);
   const registerOptionsUrl = endpoints.passkeyRegisterOptions ?? '/api/passkeys/register/options';
   const registerUrl = endpoints.passkeyRegister ?? '/api/passkeys/register';
-  const passkeyName = name || getDefaultPasskeyName();
+  const passkeyName = name || getDefaultPasskeyName(locale);
 
   const optRes = await fetch(registerOptionsUrl, {
     method: 'POST',
@@ -299,7 +324,7 @@ export async function registerPasskey({ endpoints = {}, name, signal }: Register
     signal,
   });
 
-  await assertPasskeyResponse(optRes, 'Failed to get registration options');
+  await assertPasskeyResponse(optRes, text.registerOptionsFailed, locale);
   throwIfAborted(signal);
 
   const options = await optRes.json();
@@ -317,10 +342,10 @@ export async function registerPasskey({ endpoints = {}, name, signal }: Register
     })),
   };
 
-  const credential = await navigator.credentials.create({ publicKey, signal });
+  const credential = await prompt(navigator.credentials.create({ publicKey, signal }), { NotAllowedError: text.dismissed, InvalidStateError: text.alreadyRegistered });
   throwIfAborted(signal);
   if (!credential || credential.type !== 'public-key') {
-    throw new Error('Failed to create credential');
+    throw new Error(text.createFailed);
   }
 
   const pkCredential = credential as PublicKeyCredential;
@@ -347,7 +372,7 @@ export async function registerPasskey({ endpoints = {}, name, signal }: Register
     signal,
   });
 
-  await assertPasskeyResponse(verifyRes, 'Registration failed');
+  await assertPasskeyResponse(verifyRes, text.registerFailed, locale);
   throwIfAborted(signal);
   const result = await verifyRes.json();
 

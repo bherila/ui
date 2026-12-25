@@ -213,6 +213,32 @@ export function LoginPage() {
 }
 ```
 
+## Languages
+
+The components come in English (`en`), Spanish (`es`), French (`fr`), and Simplified (`zh-Hans`) and
+Traditional (`zh-Hant`) Chinese. They follow the page, so the usual Laravel layout is enough:
+
+```blade
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+```
+
+Regional codes find the closest language: `fr-CA` has French, `zh-TW` and `zh-HK` have Traditional
+Chinese, `zh` has Simplified, and a language without words of its own has English. `<LocaleProvider
+locale="fr">` sets another language for the components inside it, such as when they render on a
+server. The one from `bwh-ui` works too.
+
+- **Replace a text:** pass `copy` with the ones to change, for example
+  `<PasskeySection copy={{ title: 'Security keys' }} />`. A text with a number or a name in it is a
+  function. Props such as `title` and `submitLabel` still work where a component has them.
+- **Outside React:** `registerPasskey`, `authenticateWithPasskey`, `confirmPasskey`,
+  `confirmPasswordForPasskey`, `getDefaultPasskeyName` and `describeDuration` take a `locale`, which
+  defaults to the page's.
+- **Dates and times** are in the page's language, written the way the browser's region does.
+- **From the server:** its messages, and the names and descriptions of scopes, groups and presets,
+  are shown as they come. Translate them there.
+
+To change a word or add a language, edit `src/messages`. A missing text does not compile.
+
 ## Custom Signup Fields
 
 `SignupForm` is field-driven so an app that runs its own sign-up can keep app-specific registration concepts, such as invite codes or policy checkboxes, while reusing the shared auth form behavior. An app that signs in through the identity provider sends people to the provider's sign-up page instead, and its invite codes are the provider's.
