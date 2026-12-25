@@ -1,6 +1,7 @@
 # Changelog
 
-Notable changes per release, for both packages. They always have the same version.
+Notable changes per release of `bherila/ui` and `bwh-ui`, which always have the same version.
+`bwh-auth` has [its own](packages/auth/CHANGELOG.md).
 
 ## Unreleased
 

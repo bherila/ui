@@ -2,7 +2,7 @@
 # Read-only check. Run from a full checkout of main, including annotated tags.
 set -euo pipefail
 
-[[ $GITHUB_REF_NAME =~ ^v[0-9]+\.[0-9]+\.[0-9]+([+-][a-zA-Z0-9.-]+)?$ ]]
+[[ $GITHUB_REF_NAME =~ ^(bwh-auth-)?v[0-9]+\.[0-9]+\.[0-9]+([+-][a-zA-Z0-9.-]+)?$ ]]
 ref="refs/tags/$GITHUB_REF_NAME"
 tag=$(git rev-parse --verify "$ref^{tag}")
 [[ $(git rev-parse --verify "$ref") == "$tag" ]]

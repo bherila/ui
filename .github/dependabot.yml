@@ -18,6 +18,24 @@ updates:
       npm-dependencies:
         patterns:
           - '*'
+    # bwh-auth's build is qualified for these versions as a set: see "Development toolchain" in
+    # packages/auth/README.md. `update-types` keeps security updates for them on.
+    ignore:
+      - dependency-name: typescript
+        update-types:
+          - version-update:semver-major
+          - version-update:semver-minor
+          - version-update:semver-patch
+      - dependency-name: tsdown
+        update-types:
+          - version-update:semver-major
+          - version-update:semver-minor
+          - version-update:semver-patch
+      - dependency-name: esbuild
+        update-types:
+          - version-update:semver-major
+          - version-update:semver-minor
+          - version-update:semver-patch
 
   - package-ecosystem: github-actions
     directory: /

@@ -4,13 +4,16 @@ The look shared by the BWH applications: site accents, a sidebar with a phone me
 lists to choose from, tabs, counts and icons. Everything comes as Blade components and as React components, with the same
 markup and the same stylesheet, so a page can use either.
 
-This repository holds two packages, always released with the same version:
+This repository holds three packages. The first two are always released with the same version:
 
 - **`bherila/ui`** (Composer): the Blade components.
 - **`bwh-ui`** (pnpm): the stylesheet and the React components.
+- **[`bwh-auth`](https://github.com/bherila/ui/tree/main/packages/auth)** (npm): sign-in, passkeys, API tokens and other account pages in
+  React. It has its own version and stays headless: it does not depend on the other two, and an
+  application gives it its own buttons and fields.
 
-Applications keep their own buttons, dialogs and form controls, other than the search field. `bwh-auth` stays headless and does
-not depend on this.
+Applications keep their own buttons, dialogs and form controls, other than the search field. The rest
+of this page is about `bherila/ui` and `bwh-ui`.
 
 ## Install
 

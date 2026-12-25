@@ -39,6 +39,36 @@ jobs:
       - run: pnpm test
       - run: pnpm pack
 
+  auth:
+    name: bwh-auth (Node ${{ matrix.node }})
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ['22.22.2', '24.15.0', '26']
+    defaults:
+      run:
+        working-directory: packages/auth
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Node 26 comes without corepack.
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
+      - run: pnpm install --frozen-lockfile
+      - name: Verify native toolchain
+        run: |
+          pnpm check:toolchain
+          pnpm test:toolchain
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm audit --audit-level low
+      - run: pnpm pack --pack-destination "$RUNNER_TEMP"
+      - name: Verify installed ESM/CJS/type consumers
+        run: pnpm verify-package "$RUNNER_TEMP"/bwh-auth-*.tgz
+
   blade:
     name: Blade components (${{ matrix.dependencies || 'current' }})
     runs-on: ubuntu-24.04-arm
