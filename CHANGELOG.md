@@ -2,7 +2,7 @@
 
 Notable changes per release, for both packages. They always have the same version.
 
-## Unreleased
+## v0.3.0 - 2026-12-25
 
 New, for a list beside the details of what is chosen in it: `Panel`, `SearchField`, `PickList`,
 `PickRow` and `Pill`, in Blade and React, and `Tabs` with `tabIds` in React. The `ui-pick` class gives
