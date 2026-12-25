@@ -3,6 +3,10 @@
 Notable changes per release of `bherila/ui` and `bwh-ui`, which always have the same version.
 `bwh-auth` has [its own](packages/auth/CHANGELOG.md).
 
+## Unreleased
+
+`bwh-ui/pwa` lets applications offer installation or show manual instructions with their own UI.
+
 ## v0.3.0 - 2026-12-25
 
 New, for a list beside the details of what is chosen in it: `Panel`, `SearchField`, `PickList`,
