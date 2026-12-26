@@ -163,7 +163,7 @@ pnpm add bwh-auth@0.2.0
 Commit `pnpm-lock.yaml`; consumers do not need a GitHub tarball URL.
 
 The source is in `packages/auth` of [`bherila/ui`](https://github.com/bherila/ui). Releases up to
-0.11.1 were made from `bherila/auth-react`.
+0.12.0 were made from `bherila/auth-react`.
 
 When installing locally during package development, a path dependency is still useful. `dist` is not
 committed, so run `pnpm install && pnpm build` in `packages/auth` first:
