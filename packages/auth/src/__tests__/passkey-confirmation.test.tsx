@@ -25,7 +25,7 @@ function setup({ ready = false, passwordStatus = 200, alwaysLocked = false, lock
   const create = vi.fn(async (_options: CredentialCreationOptions) => attestation);
   vi.stubGlobal('PublicKeyCredential', class {});
   const userAgent = navigator.userAgent;
-  const browser = Object.create(navigator);
+  const browser = Object.create(navigator, { languages: { value: navigator.languages } });
   Object.defineProperty(browser, 'userAgent', { value: userAgent });
   Object.defineProperty(browser, 'credentials', { value: { get, create } });
   vi.stubGlobal('navigator', browser);

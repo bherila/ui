@@ -1,6 +1,9 @@
 import * as React from 'react';
 
 import type { ApiCredentialRequestResult } from './api-credentials-section';
+import { dateLocale, messagesFor, useMessages } from './locale';
+import { requestMessages } from './messages/request';
+import { signInHistoryMessages, type SignInHistoryCopy } from './messages/sign-in-history';
 import type { AuthComponentSet } from './types';
 
 /** Events auth-laravel's audit logger records (`BWH\Auth\Models\AuthAuditLog::EVENT_*`). */
@@ -70,30 +73,6 @@ export const SIGN_IN_AUDIT_EVENTS: readonly AuthAuditEvent[] = [
   'two_factor_failed',
   'two_factor_reported_suspicious',
 ];
-
-const DEFAULT_EVENT_LABELS: Record<AuthAuditEvent, string> = {
-  login_succeeded: 'Signed in',
-  login_failed: 'Sign-in failed',
-  login_blocked: 'Sign-in blocked',
-  logged_out: 'Signed out',
-  two_factor_challenge_created: 'Verification code sent',
-  two_factor_succeeded: 'Verification code accepted',
-  two_factor_failed: 'Verification code rejected',
-  two_factor_reported_suspicious: 'Reported as not me',
-  passkey_registered: 'Passkey added',
-  passkey_deleted: 'Passkey removed',
-  passkey_login_succeeded: 'Signed in with a passkey',
-  passkey_login_failed: 'Passkey sign-in failed',
-  password_reset_requested: 'Password reset requested',
-  password_reset_completed: 'Password reset',
-  password_changed: 'Password changed',
-};
-
-const DEFAULT_METHOD_LABELS: Record<string, string> = {
-  password: 'Password',
-  passkey: 'Passkey',
-  two_factor: 'Email code',
-};
 
 function isNullableString(value: unknown): value is string | null {
   return value === null || typeof value === 'string';
@@ -176,13 +155,15 @@ export interface SignInHistoryProps {
   events?: readonly string[] | 'all';
   /** Replaces the built-in `fetch`. */
   request?: SignInHistoryRequest;
-  /** Formats `created_at`. Defaults to the browser's locale date and time. */
+  /** Formats `created_at`. Defaults to the date and time in the page's language. */
   formatTime?: (iso: string) => string;
   eventLabels?: Partial<Record<string, React.ReactNode>>;
   methodLabels?: Partial<Record<string, React.ReactNode>>;
   emptyMessage?: React.ReactNode;
   /** Accessible name for the table. */
   label?: string;
+  /** Replaces any of the other texts. All of them otherwise follow the page's language. */
+  copy?: Partial<SignInHistoryCopy>;
   className?: string;
   onError?: (message: string) => void;
 }
@@ -194,16 +175,21 @@ function withQuery(url: string, params: Record<string, string>): string {
   return `${base}${base.includes('?') ? '&' : '?'}${query}`;
 }
 
-function refusal(status: number, payload: unknown): string {
-  if (status === 401 || status === 419) return 'Your session has expired. Reload the page and sign in again.';
-  if (status === 404) return 'Sign-in history is not available.';
-  if (status === 403) return 'You do not have permission to view this sign-in history.';
-  const message = typeof payload === 'object' && payload !== null ? (payload as { message?: unknown }).message : undefined;
-  return typeof message === 'string' && message !== '' ? message : 'Sign-in history could not be loaded.';
+interface Words {
+  text: SignInHistoryCopy;
+  locale: string;
 }
 
-async function loadPage(url: string, request: SignInHistoryRequest | undefined): Promise<{ ok: true; page: AuthAuditLogPage } | { ok: false; message: string }> {
-  const unreachable = 'The server could not be reached. Check the connection and try again.';
+function refusal(status: number, payload: unknown, { text, locale }: Words): string {
+  if (status === 401 || status === 419) return messagesFor(requestMessages, locale).sessionExpired;
+  if (status === 404) return text.notAvailable;
+  if (status === 403) return text.forbidden;
+  const message = typeof payload === 'object' && payload !== null ? (payload as { message?: unknown }).message : undefined;
+  return typeof message === 'string' && message !== '' ? message : text.loadFailed;
+}
+
+async function loadPage(url: string, request: SignInHistoryRequest | undefined, words: Words): Promise<{ ok: true; page: AuthAuditLogPage } | { ok: false; message: string }> {
+  const { unreachable, unexpectedResponse } = messagesFor(requestMessages, words.locale);
   let status: number;
   let payload: unknown;
 
@@ -230,18 +216,18 @@ async function loadPage(url: string, request: SignInHistoryRequest | undefined):
     }
     status = response.status;
     payload = await response.json().catch(() => null);
-    if (!response.ok) return { ok: false, message: refusal(status, payload) };
+    if (!response.ok) return { ok: false, message: refusal(status, payload, words) };
   }
 
   const page = parseAuthAuditLogPage(payload);
   return page === null
-    ? { ok: false, message: 'The server returned an unexpected response. Please try again.' }
+    ? { ok: false, message: unexpectedResponse }
     : { ok: true, page };
 }
 
-function defaultFormatTime(iso: string): string {
+function defaultFormatTime(iso: string, locale: string): string {
   const date = new Date(iso);
-  return Number.isNaN(date.getTime()) ? iso : date.toLocaleString();
+  return Number.isNaN(date.getTime()) ? iso : date.toLocaleString(dateLocale(locale));
 }
 
 /**
@@ -255,16 +241,18 @@ export function SignInHistory({
   perPage = 20,
   events = SIGN_IN_AUDIT_EVENTS,
   request,
-  formatTime = defaultFormatTime,
+  formatTime,
   eventLabels = {},
   methodLabels = {},
-  emptyMessage = 'No sign-in activity yet.',
-  label = 'Sign-in history',
+  emptyMessage,
+  label,
+  copy,
   className,
   onError,
 }: SignInHistoryProps) {
   if (!components?.Button) throw new Error('bwh-auth requires an injected Button component');
   const { Button, Alert, Badge } = components;
+  const { locale, text } = useMessages(signInHistoryMessages, copy);
   const [rows, setRows] = React.useState<AuthAuditLogEntry[]>([]);
   const [page, setPage] = React.useState<AuthAuditLogPage | null>(null);
   const [loading, setLoading] = React.useState(true);
@@ -273,15 +261,15 @@ export function SignInHistory({
   // Only the newest request may update the view, so a slow response for a previous URL
   // (another account, say) can never replace the current one.
   const generation = React.useRef(0);
-  const context = React.useRef({ request, onError });
-  context.current = { request, onError };
+  const context = React.useRef({ request, onError, words: { text, locale } });
+  context.current = { request, onError, words: { text, locale } };
 
   const load = React.useCallback(async (pageNumber: number) => {
     generation.current += 1;
     const mine = generation.current;
     setLoading(true);
     setError(null);
-    const result = await loadPage(withQuery(url, { per_page: String(size), page: String(pageNumber) }), context.current.request);
+    const result = await loadPage(withQuery(url, { per_page: String(size), page: String(pageNumber) }), context.current.request, context.current.words);
     if (mine !== generation.current) return;
     setLoading(false);
     if (!result.ok) {
@@ -311,9 +299,9 @@ export function SignInHistory({
   const hasMore = page !== null && page.current_page < page.last_page;
   const nextPage = page === null ? 1 : page.current_page + 1;
 
-  const tag = (text: React.ReactNode, kind: string) => (Badge
-    ? <Badge data-kind={kind}>{text}</Badge>
-    : <span data-kind={kind}>{text}</span>);
+  const tag = (content: React.ReactNode, kind: string) => (Badge
+    ? <Badge data-kind={kind}>{content}</Badge>
+    : <span data-kind={kind}>{content}</span>);
 
   const errorView = error === null ? null : (
     Alert
@@ -323,35 +311,35 @@ export function SignInHistory({
 
   return (
     <div className={className ?? 'space-y-3'}>
-      {page === null && loading ? <p role="status">Loading sign-in history...</p> : null}
-      {page !== null && shown.length === 0 && !hasMore ? <p>{emptyMessage}</p> : null}
+      {page === null && loading ? <p role="status">{text.loading}</p> : null}
+      {page !== null && shown.length === 0 && !hasMore ? <p>{emptyMessage ?? text.empty}</p> : null}
       {shown.length > 0 ? (
         <div className="overflow-x-auto">
-          <table className="w-full text-sm" aria-label={label}>
+          <table className="w-full text-sm" aria-label={label ?? text.label}>
             <thead>
               <tr>
-                <th scope="col" className="text-left">Time</th>
-                <th scope="col" className="text-left">Activity</th>
-                <th scope="col" className="text-left">Method</th>
-                <th scope="col" className="text-left">IP address</th>
-                {showLocation ? <th scope="col" className="text-left">Location</th> : null}
-                <th scope="col" className="text-left">Result</th>
+                <th scope="col" className="text-left">{text.time}</th>
+                <th scope="col" className="text-left">{text.activity}</th>
+                <th scope="col" className="text-left">{text.method}</th>
+                <th scope="col" className="text-left">{text.ipAddress}</th>
+                {showLocation ? <th scope="col" className="text-left">{text.location}</th> : null}
+                <th scope="col" className="text-left">{text.result}</th>
               </tr>
             </thead>
             <tbody>
               {shown.map((row) => (
                 <tr key={row.id} data-event={row.event}>
-                  <td>{row.created_at ? <time dateTime={row.created_at}>{formatTime(row.created_at)}</time> : '—'}</td>
-                  <td>{eventLabels[row.event] ?? DEFAULT_EVENT_LABELS[row.event as AuthAuditEvent] ?? row.event}</td>
-                  <td>{row.auth_method ? methodLabels[row.auth_method] ?? DEFAULT_METHOD_LABELS[row.auth_method] ?? row.auth_method : '—'}</td>
+                  <td>{row.created_at ? <time dateTime={row.created_at}>{(formatTime ?? defaultFormatTime)(row.created_at, locale)}</time> : '—'}</td>
+                  <td>{eventLabels[row.event] ?? text.events[row.event as AuthAuditEvent] ?? row.event}</td>
+                  <td>{row.auth_method ? methodLabels[row.auth_method] ?? text.methods[row.auth_method] ?? row.auth_method : '—'}</td>
                   <td>{row.ip_address ?? '—'}</td>
                   {showLocation ? <td>{row.location ?? '—'}</td> : null}
                   <td>
                     <span className="inline-flex flex-wrap gap-1">
                       {row.event === 'login_blocked'
-                        ? tag('Blocked', 'blocked')
-                        : tag(row.succeeded ? 'Succeeded' : 'Failed', row.succeeded ? 'succeeded' : 'failed')}
-                      {row.is_suspicious ? tag('Flagged', 'suspicious') : null}
+                        ? tag(text.blocked, 'blocked')
+                        : tag(row.succeeded ? text.succeeded : text.failed, row.succeeded ? 'succeeded' : 'failed')}
+                      {row.is_suspicious ? tag(text.flagged, 'suspicious') : null}
                     </span>
                   </td>
                 </tr>
@@ -362,10 +350,10 @@ export function SignInHistory({
       ) : null}
       {errorView}
       {error !== null ? (
-        <Button type="button" variant="outline" size="sm" onClick={() => void load(nextPage)}>Try again</Button>
+        <Button type="button" variant="outline" size="sm" onClick={() => void load(nextPage)}>{text.tryAgain}</Button>
       ) : hasMore ? (
         <Button type="button" variant="outline" size="sm" disabled={loading} onClick={() => void load(nextPage)}>
-          {loading ? 'Loading...' : 'Load more'}
+          {loading ? text.loadingMore : text.loadMore}
         </Button>
       ) : null}
     </div>

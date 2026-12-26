@@ -2,6 +2,10 @@ import * as React from 'react';
 
 import { resolveAuthComponents } from './components';
 import { isFocusLost } from './focus';
+import { currentLocale, dateLocale, formatUnit, joinUnits, messagesFor, useMessages, type DurationUnit } from './locale';
+import { apiCredentialsMessages, type ApiCredentialsSectionCopy } from './messages/api-credentials';
+import { requestMessages } from './messages/request';
+import type { ScopePickerCopy } from './messages/scope-picker';
 import { ScopePicker, type ApiCredentialScopeGroup, type ApiCredentialScopePreset } from './scope-picker';
 import type { ScopeImplications } from './scope-selection';
 import type { AuthComponentInput } from './types';
@@ -103,6 +107,11 @@ export interface ApiCredentialsSectionProps {
   layout?: 'stacked' | 'columns';
   /** The level of the "API tokens" and "OAuth apps" headings, to fit the page's outline. Defaults to 3. */
   headingLevel?: 2 | 3 | 4 | 5 | 6;
+  /**
+   * Replaces any of the texts, the scope picker's included. They otherwise follow the page's language;
+   * the names and descriptions of scopes come from the server.
+   */
+  copy?: Partial<ApiCredentialsSectionCopy & ScopePickerCopy>;
 }
 
 /**
@@ -114,14 +123,16 @@ export interface ApiCredentialsSectionProps {
  * in this component's memory; afterwards only the lists are reloaded, so it is
  * never part of page props or browser history.
  */
-export function ApiCredentialsSection({ indexUrl, components, links = [], csrfToken, request, onSuccess, onError, layout = 'stacked', headingLevel = 3 }: ApiCredentialsSectionProps) {
+export function ApiCredentialsSection({ indexUrl, components, links = [], csrfToken, request, onSuccess, onError, layout = 'stacked', headingLevel = 3, copy }: ApiCredentialsSectionProps) {
+  const { locale, text } = useMessages(apiCredentialsMessages, copy);
   const { Card, CardContent, CardDescription, CardHeader, CardTitle } = resolveAuthComponents(components);
   const [index, setIndex] = React.useState<ApiCredentialIndex | null>(null);
   // Every secret not yet dismissed. A second creation must never replace a
   // first secret the person has not copied: it cannot be shown again.
   const [issued, setIssued] = React.useState<Array<{ key: number; credential: IssuedApiCredential }>>([]);
   const issuedKey = React.useRef(0);
-  const addIssued = React.useCallback((credential: IssuedApiCredential) => {
+  const addIssued = React.useCallback((credential: IssuedApiCredential, from: string) => {
+    if (from !== context.current.indexUrl) return;
     issuedKey.current += 1;
     const key = issuedKey.current;
     setIssued((current) => [...current, { key, credential }]);
@@ -141,14 +152,15 @@ export function ApiCredentialsSection({ indexUrl, components, links = [], csrfTo
   // Reloads always target the context shown now: an action that started
   // under a previous account and finishes later must not fetch (and display)
   // that account's index again.
-  const context = React.useRef({ indexUrl, csrfToken, request });
-  context.current = { indexUrl, csrfToken, request };
+  const words = { text, locale };
+  const context = React.useRef({ indexUrl, csrfToken, request, words });
+  context.current = { indexUrl, csrfToken, request, words };
 
   const reload = React.useCallback(async () => {
     generation.current += 1;
     const mine = generation.current;
-    const { indexUrl: url, csrfToken: token, request: send } = context.current;
-    const result = await credentialRequest<ApiCredentialIndex>('GET', url, undefined, token, send);
+    const { indexUrl: url, csrfToken: token, request: send, words: current } = context.current;
+    const result = await credentialRequest<ApiCredentialIndex>('GET', url, undefined, current, token, send);
     if (mine !== generation.current) {
       return;
     }
@@ -166,6 +178,10 @@ export function ApiCredentialsSection({ indexUrl, components, links = [], csrfTo
     void reload();
   }, [indexUrl, csrfToken, reload]);
 
+  // Another account's secrets go with its lists. A new CSRF token alone keeps them: the same person
+  // may not have copied one yet, and it cannot be shown again.
+  React.useEffect(() => () => setIssued([]), [indexUrl]);
+
   // A credential whose DELETE succeeded leaves the view at once, even if the
   // refresh that follows fails - it must never look still live.
   const removeLocally = React.useCallback((list: 'tokens' | 'apps', id: string) => {
@@ -178,16 +194,13 @@ export function ApiCredentialsSection({ indexUrl, components, links = [], csrfTo
     );
   }, []);
 
-  const shared = { components, csrfToken, request, onError, onSuccess, removeLocally, headingLevel };
+  const shared = { indexUrl, components, csrfToken, request, onError, onSuccess, removeLocally, headingLevel, copy, words };
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle>API access</CardTitle>
-        <CardDescription>
-          Connect apps that use the API. Register an OAuth app for apps that sign you in, or create an API token for apps
-          that ask for a key. Each carries only the permissions you choose, and never more than your own access.
-        </CardDescription>
+        <CardTitle>{text.title}</CardTitle>
+        <CardDescription>{text.description}</CardDescription>
       </CardHeader>
       <CardContent>
         <div style={{ display: 'grid', gap: '1.5rem', minWidth: 0, overflowWrap: 'anywhere' }}>
@@ -197,7 +210,7 @@ export function ApiCredentialsSection({ indexUrl, components, links = [], csrfTo
                 <div key={link.label} style={{ minWidth: 0 }}>
                   <dt>{link.label}</dt>
                   <dd style={{ margin: 0, overflowWrap: 'anywhere' }}>
-                    <code>{link.url}</code> <CopyButton text={link.url} label={link.label} components={components} />
+                    <code>{link.url}</code> <CopyButton value={link.url} label={link.label} text={text} components={components} />
                   </dd>
                 </div>
               ))}
@@ -207,6 +220,7 @@ export function ApiCredentialsSection({ indexUrl, components, links = [], csrfTo
             <IssuedNotice
               key={key}
               issued={credential}
+              text={text}
               components={components}
               onDismiss={() => setIssued((current) => current.filter((entry) => entry.key !== key))}
             />
@@ -215,7 +229,7 @@ export function ApiCredentialsSection({ indexUrl, components, links = [], csrfTo
           {index !== null && (
             <>
               {(index.issue_token_href === null || index.register_app_href === null) && (
-                <p role="status">Creating new credentials is unavailable right now. You can still revoke existing ones.</p>
+                <p role="status">{text.creationUnavailable}</p>
               )}
               <div
                 data-layout={layout}
@@ -236,20 +250,31 @@ export function ApiCredentialsSection({ indexUrl, components, links = [], csrfTo
   );
 }
 
+/** The words to show, and the locale for dates and for the errors that every component shares. */
+interface Words {
+  text: ApiCredentialsSectionCopy;
+  locale: string;
+}
+
 interface SectionProps {
+  /** The account the section is showing, to go with a new credential. */
+  indexUrl: string;
+  words: Words;
+  copy?: Partial<ScopePickerCopy>;
   index: ApiCredentialIndex;
   removeLocally: (list: 'tokens' | 'apps', id: string) => void;
   headingLevel: 2 | 3 | 4 | 5 | 6;
   components: AuthComponentInput;
   csrfToken?: string;
   request?: ApiCredentialRequest;
-  onIssued: (issued: IssuedApiCredential) => void;
+  onIssued: (issued: IssuedApiCredential, indexUrl: string) => void;
   reload: () => Promise<void>;
   onSuccess?: (message: string) => void;
   onError?: (field: string, message: string) => void;
 }
 
-function TokenSection({ index, components, csrfToken, request, onIssued, reload, onSuccess, onError, removeLocally, headingLevel }: SectionProps) {
+function TokenSection({ indexUrl, index, components, csrfToken, request, onIssued, reload, onSuccess, onError, removeLocally, headingLevel, copy, words }: SectionProps) {
+  const { text, locale } = words;
   const Heading = `h${headingLevel}` as const;
   const { Button, Input, Label, RadioGroup } = resolveAuthComponents(components);
   const [name, setName] = React.useState('');
@@ -275,7 +300,7 @@ function TokenSection({ index, components, csrfToken, request, onIssued, reload,
       return;
     }
     setBusy(true);
-    const result = await credentialRequest<IssuedApiCredential>('POST', index.issue_token_href, { name, scopes, lifetime: effectiveLifetime }, csrfToken, request);
+    const result = await credentialRequest<IssuedApiCredential>('POST', index.issue_token_href, { name, scopes, lifetime: effectiveLifetime }, words, csrfToken, request);
     setBusy(false);
     if (!result.ok) {
       setError(result.message);
@@ -286,8 +311,8 @@ function TokenSection({ index, components, csrfToken, request, onIssued, reload,
     setError(null);
     setName('');
     setScopes([]);
-    onIssued(result.data);
-    onSuccess?.('API token created.');
+    onIssued(result.data, indexUrl);
+    onSuccess?.(text.tokenCreated);
     await reload();
   }
 
@@ -299,7 +324,7 @@ function TokenSection({ index, components, csrfToken, request, onIssued, reload,
       return;
     }
     setPending((current) => [...current, token.id]);
-    const result = await credentialRequest('DELETE', token.revoke_href, undefined, csrfToken, request);
+    const result = await credentialRequest('DELETE', token.revoke_href, undefined, words, csrfToken, request);
     if (!result.ok) {
       // Shown here as well: onError is optional, and a silent failure leaves
       // a credential live that the person believes is gone.
@@ -312,18 +337,18 @@ function TokenSection({ index, components, csrfToken, request, onIssued, reload,
     setError(null);
     keepFocus();
     removeLocally('tokens', token.id);
-    onSuccess?.('API token revoked.');
+    onSuccess?.(text.tokenRevoked);
     await reload();
     setPending((current) => current.filter((id) => id !== token.id));
   }
 
   return (
     <section style={{ display: 'grid', gap: '0.75rem', minWidth: 0 }}>
-      <Heading>API tokens</Heading>
+      <Heading>{text.tokensTitle}</Heading>
       {index.issue_token_href !== null && (
         <form onSubmit={create} style={{ display: 'grid', gap: '0.75rem', minWidth: 0 }}>
           <div style={{ display: 'grid', gap: '0.25rem' }}>
-            <Label htmlFor="api-token-name">Token name</Label>
+            <Label htmlFor="api-token-name">{text.tokenName}</Label>
             <Input id="api-token-name" value={name} maxLength={120} onChange={(event) => setName(event.target.value)} />
           </div>
           <ScopePicker
@@ -335,41 +360,42 @@ function TokenSection({ index, components, csrfToken, request, onIssued, reload,
             selected={scopes}
             onChange={setScopes}
             components={components}
+            copy={copy}
           />
           <fieldset style={{ display: 'grid', gap: '0.25rem', border: 0, padding: 0 }}>
-            <legend>Expires after</legend>
+            <legend>{text.expiresAfter}</legend>
             {RadioGroup ? (
               <RadioGroup
                 name="api-token-lifetime"
                 value={effectiveLifetime}
                 onValueChange={setLifetime}
-                options={lifetimes.map((spec) => ({ value: spec, label: describeDuration(spec) }))}
+                options={lifetimes.map((spec) => ({ value: spec, label: describeDuration(spec, locale) }))}
               />
             ) : (
               lifetimes.map((spec) => (
                 <label key={spec}>
                   <input type="radio" name="api-token-lifetime" checked={effectiveLifetime === spec} onChange={() => setLifetime(spec)} />{' '}
-                  {describeDuration(spec)}
+                  {describeDuration(spec, locale)}
                 </label>
               ))
             )}
           </fieldset>
           <div>
             <Button type="submit" disabled={busy || name.trim() === '' || scopes.length === 0 || effectiveLifetime === ''}>
-              Create API token
+              {text.createToken}
             </Button>
           </div>
         </form>
       )}
       {error !== null && <p role="alert">{error}</p>}
-      <ul ref={list} tabIndex={-1} role="list" aria-label="API tokens" style={{ display: 'grid', gap: '0.5rem', listStyle: 'none', padding: 0, margin: 0, minWidth: 0 }}>
+      <ul ref={list} tabIndex={-1} role="list" aria-label={text.tokensTitle} style={{ display: 'grid', gap: '0.5rem', listStyle: 'none', padding: 0, margin: 0, minWidth: 0 }}>
         {index.tokens.map((token) => (
           <li key={token.id} style={{ minWidth: 0, overflowWrap: 'anywhere' }}>
             <strong>{token.name}</strong> · {token.scopes.join(', ')}
-            {token.connection === true && <> · MCP connection</>}
-            {token.expires_at !== null && <> · expires {new Date(token.expires_at).toLocaleString()}</>}{' '}
-            <Button type="button" aria-label={`Revoke ${token.name}`} disabled={pending.includes(token.id)} onClick={() => void revoke(token)}>
-              Revoke
+            {token.connection === true && <> · {text.mcpConnection}</>}
+            {token.expires_at !== null && <> · {text.expires(new Date(token.expires_at).toLocaleString(dateLocale(locale)))}</>}{' '}
+            <Button type="button" aria-label={text.revokeLabel(token.name)} disabled={pending.includes(token.id)} onClick={() => void revoke(token)}>
+              {text.revoke}
             </Button>
           </li>
         ))}
@@ -378,7 +404,8 @@ function TokenSection({ index, components, csrfToken, request, onIssued, reload,
   );
 }
 
-function AppSection({ index, components, csrfToken, request, onIssued, reload, onSuccess, onError, removeLocally, headingLevel }: SectionProps) {
+function AppSection({ indexUrl, index, components, csrfToken, request, onIssued, reload, onSuccess, onError, removeLocally, headingLevel, copy, words }: SectionProps) {
+  const { text, locale } = words;
   const Heading = `h${headingLevel}` as const;
   const { Button, Input, Label, Textarea, RadioGroup } = resolveAuthComponents(components);
   const [name, setName] = React.useState('');
@@ -402,6 +429,7 @@ function AppSection({ index, components, csrfToken, request, onIssued, reload, o
       'POST',
       index.register_app_href,
       { name, redirect_uris: redirectUris, confidential, scopes },
+      words,
       csrfToken,
       request,
     );
@@ -416,8 +444,8 @@ function AppSection({ index, components, csrfToken, request, onIssued, reload, o
     setName('');
     setRedirects('');
     setScopes([]);
-    onIssued(result.data);
-    onSuccess?.('OAuth app registered.');
+    onIssued(result.data, indexUrl);
+    onSuccess?.(text.appRegistered);
     await reload();
   }
 
@@ -429,7 +457,7 @@ function AppSection({ index, components, csrfToken, request, onIssued, reload, o
       return;
     }
     setPending((current) => [...current, app.id]);
-    const result = await credentialRequest('DELETE', app.delete_href, undefined, csrfToken, request);
+    const result = await credentialRequest('DELETE', app.delete_href, undefined, words, csrfToken, request);
     if (!result.ok) {
       setPending((current) => current.filter((id) => id !== app.id));
       setError(result.message);
@@ -440,22 +468,22 @@ function AppSection({ index, components, csrfToken, request, onIssued, reload, o
     setError(null);
     keepFocus();
     removeLocally('apps', app.id);
-    onSuccess?.('OAuth app deleted and its tokens revoked.');
+    onSuccess?.(text.appDeleted);
     await reload();
     setPending((current) => current.filter((id) => id !== app.id));
   }
 
   return (
     <section style={{ display: 'grid', gap: '0.75rem', minWidth: 0 }}>
-      <Heading>OAuth apps</Heading>
+      <Heading>{text.appsTitle}</Heading>
       {index.register_app_href !== null && (
         <form onSubmit={register} style={{ display: 'grid', gap: '0.75rem', minWidth: 0 }}>
           <div style={{ display: 'grid', gap: '0.25rem' }}>
-            <Label htmlFor="oauth-app-name">App name</Label>
+            <Label htmlFor="oauth-app-name">{text.appName}</Label>
             <Input id="oauth-app-name" value={name} maxLength={120} onChange={(event) => setName(event.target.value)} />
           </div>
           <div style={{ display: 'grid', gap: '0.25rem' }}>
-            <Label htmlFor="oauth-app-redirects">Redirect URIs (one per line)</Label>
+            <Label htmlFor="oauth-app-redirects">{text.redirectUris}</Label>
             {Textarea ? (
               <Textarea id="oauth-app-redirects" rows={3} value={redirects} onChange={(event) => setRedirects(event.target.value)} />
             ) : (
@@ -463,26 +491,26 @@ function AppSection({ index, components, csrfToken, request, onIssued, reload, o
             )}
           </div>
           <fieldset style={{ display: 'grid', gap: '0.25rem', border: 0, padding: 0 }}>
-            <legend>Client type</legend>
+            <legend>{text.clientType}</legend>
             {RadioGroup ? (
               <RadioGroup
                 name="oauth-app-type"
                 value={confidential ? 'confidential' : 'public'}
                 onValueChange={(value) => setConfidential(value === 'confidential')}
                 options={[
-                  { value: 'confidential', label: 'Confidential: the app keeps a client secret on its server' },
-                  { value: 'public', label: 'Public: no secret, PKCE only' },
+                  { value: 'confidential', label: text.confidentialOption },
+                  { value: 'public', label: text.publicOption },
                 ]}
               />
             ) : (
               <>
                 <label>
-                  <input type="radio" name="oauth-app-type" checked={confidential} onChange={() => setConfidential(true)} /> Confidential:
-                  the app keeps a client secret on its server
+                  <input type="radio" name="oauth-app-type" checked={confidential} onChange={() => setConfidential(true)} />{' '}
+                  {text.confidentialOption}
                 </label>
                 <label>
-                  <input type="radio" name="oauth-app-type" checked={!confidential} onChange={() => setConfidential(false)} /> Public:
-                  no secret, PKCE only
+                  <input type="radio" name="oauth-app-type" checked={!confidential} onChange={() => setConfidential(false)} />{' '}
+                  {text.publicOption}
                 </label>
               </>
             )}
@@ -496,25 +524,26 @@ function AppSection({ index, components, csrfToken, request, onIssued, reload, o
             selected={scopes}
             onChange={setScopes}
             components={components}
+            copy={copy}
           />
           <div>
             <Button type="submit" disabled={busy || name.trim() === '' || redirectUris.length === 0 || scopes.length === 0}>
-              Register OAuth app
+              {text.registerApp}
             </Button>
           </div>
         </form>
       )}
       {error !== null && <p role="alert">{error}</p>}
-      <ul ref={list} tabIndex={-1} role="list" aria-label="OAuth apps" style={{ display: 'grid', gap: '0.5rem', listStyle: 'none', padding: 0, margin: 0, minWidth: 0 }}>
+      <ul ref={list} tabIndex={-1} role="list" aria-label={text.appsTitle} style={{ display: 'grid', gap: '0.5rem', listStyle: 'none', padding: 0, margin: 0, minWidth: 0 }}>
         {index.apps.map((app) => (
           <li key={app.id} style={{ minWidth: 0, overflowWrap: 'anywhere' }}>
-            <strong>{app.name}</strong> · client ID <code>{app.id}</code> · {app.confidential ? 'confidential' : 'public'}
+            <strong>{app.name}</strong> · {text.clientId} <code>{app.id}</code> · {app.confidential ? text.confidential : text.public}
             <br />
             {app.redirect_uris.join(', ')}
             <br />
-            May request: {app.scopes.join(', ')}{' '}
-            <Button type="button" aria-label={`Delete ${app.name}`} disabled={pending.includes(app.id)} onClick={() => void remove(app)}>
-              Delete
+            {text.mayRequest} {app.scopes.join(', ')}{' '}
+            <Button type="button" aria-label={text.deleteLabel(app.name)} disabled={pending.includes(app.id)} onClick={() => void remove(app)}>
+              {text.delete}
             </Button>
           </li>
         ))}
@@ -538,43 +567,44 @@ function useListFocus(rows: readonly unknown[]) {
 
 function IssuedNotice({
   issued,
+  text,
   components,
   onDismiss,
 }: {
   issued: IssuedApiCredential;
+  text: ApiCredentialsSectionCopy;
   components: AuthComponentInput;
   onDismiss: () => void;
 }) {
   const { Button } = resolveAuthComponents(components);
   const values: ApiCredentialEndpointLink[] =
     issued.kind === 'token'
-      ? [{ label: 'API token', url: issued.token }]
+      ? [{ label: text.apiToken, url: issued.token }]
       : [
-          { label: 'Client ID', url: issued.client_id },
-          ...(issued.client_secret !== null ? [{ label: 'Client secret', url: issued.client_secret }] : []),
+          { label: text.clientId, url: issued.client_id },
+          ...(issued.client_secret !== null ? [{ label: text.clientSecret, url: issued.client_secret }] : []),
         ];
 
   return (
     <div style={{ display: 'grid', gap: '0.5rem', minWidth: 0 }}>
       <p role="status" style={{ overflowWrap: 'anywhere' }}>
-        {issued.kind === 'token' ? `API token “${issued.name}” created.` : `OAuth app “${issued.name}” registered.`} Copy it now: it
-        will not be shown again.
+        {issued.kind === 'token' ? text.tokenIssued(issued.name) : text.appIssued(issued.name)}
       </p>
       {values.map((value) => (
         <div key={value.label} style={{ minWidth: 0, overflowWrap: 'anywhere' }}>
-          {value.label}: <code>{value.url}</code> <CopyButton text={value.url} label={value.label} components={components} />
+          {text.valueLabel(value.label)} <code>{value.url}</code> <CopyButton value={value.url} label={value.label} text={text} components={components} />
         </div>
       ))}
       <div>
         <Button type="button" onClick={onDismiss}>
-          Done
+          {text.done}
         </Button>
       </div>
     </div>
   );
 }
 
-function CopyButton({ text, label, components }: { text: string; label: string; components: AuthComponentInput }) {
+function CopyButton({ value, label, text, components }: { value: string; label: string; text: ApiCredentialsSectionCopy; components: AuthComponentInput }) {
   const { Button } = resolveAuthComponents(components);
   const [state, setState] = React.useState<'idle' | 'copied' | 'failed'>('idle');
 
@@ -582,7 +612,7 @@ function CopyButton({ text, label, components }: { text: string; label: string; 
     <>
       <Button
         type="button"
-        aria-label={`${state === 'copied' ? 'Copied' : 'Copy'} ${label}`}
+        aria-label={state === 'copied' ? text.copiedLabel(label) : text.copyLabel(label)}
         onClick={async () => {
           // Emptied first, so that a repeated copy is announced again.
           setState('idle');
@@ -594,37 +624,38 @@ function CopyButton({ text, label, components }: { text: string; label: string; 
             return;
           }
           try {
-            await navigator.clipboard.writeText(text);
+            await navigator.clipboard.writeText(value);
             setState('copied');
           } catch {
             setState('failed');
           }
         }}
       >
-        {state === 'copied' ? 'Copied' : 'Copy'}
+        {state === 'copied' ? text.copied : text.copy}
       </Button>
       {/* Always present, so that screen readers announce what is put in it. */}
       <span role="status">
-        {state === 'copied' && <span style={VISUALLY_HIDDEN}>{label} copied</span>}
-        {state === 'failed' && ' Copying is unavailable here; select the text and copy it manually.'}
+        {state === 'copied' && <span style={VISUALLY_HIDDEN}>{text.copiedStatus(label)}</span>}
+        {state === 'failed' && ` ${text.copyUnavailable}`}
       </span>
     </>
   );
 }
 
+const DURATION_UNITS: DurationUnit[] = ['year', 'month', 'week', 'day', 'hour', 'minute'];
+
 /** PT4H → "4 hours", P30D → "30 days", P1Y → "1 year". Unknown shapes are shown as given. */
-export function describeDuration(spec: string): string {
+export function describeDuration(spec: string, locale: string = currentLocale()): string {
   const match = /^P(?:(\d+)Y)?(?:(\d+)M)?(?:(\d+)W)?(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?)?$/.exec(spec);
   if (!match) {
     return spec;
   }
-  const units = ['year', 'month', 'week', 'day', 'hour', 'minute'];
   const parts = match
     .slice(1)
-    .map((value, position) => (value ? `${Number(value)} ${units[position]}${Number(value) === 1 ? '' : 's'}` : null))
+    .map((value, position) => (value ? formatUnit(Number(value), DURATION_UNITS[position], locale) : null))
     .filter((part): part is string => part !== null);
 
-  return parts.length > 0 ? parts.join(' ') : spec;
+  return parts.length > 0 ? joinUnits(parts, locale) : spec;
 }
 
 type CredentialResult<T> = { ok: true; status: number; data: T } | { ok: false; status: number; message: string };
@@ -633,6 +664,7 @@ async function credentialRequest<T = unknown>(
   method: 'GET' | 'POST' | 'DELETE',
   url: string,
   body: object | undefined,
+  words: Words,
   csrfToken?: string,
   request?: ApiCredentialRequest,
 ): Promise<CredentialResult<T>> {
@@ -641,7 +673,7 @@ async function credentialRequest<T = unknown>(
     try {
       result = await request(method, url, body);
     } catch {
-      return { ok: false, status: 0, message: 'The server could not be reached. Check the connection and try again.' };
+      return { ok: false, status: 0, message: messagesFor(requestMessages, words.locale).unreachable };
     }
 
     return result.ok ? { ok: true, status: result.status, data: unwrapData<T>(result.payload) } : result;
@@ -660,7 +692,7 @@ async function credentialRequest<T = unknown>(
       body: body !== undefined ? JSON.stringify(body) : undefined,
     });
   } catch {
-    return { ok: false, status: 0, message: 'The server could not be reached. Check the connection and try again.' };
+    return { ok: false, status: 0, message: messagesFor(requestMessages, words.locale).unreachable };
   }
 
   const payload: unknown = await response.json().catch(() => null);
@@ -668,17 +700,17 @@ async function credentialRequest<T = unknown>(
     return { ok: true, status: response.status, data: unwrapData<T>(payload) };
   }
 
-  return { ok: false, status: response.status, message: refusalMessage(response.status, payload) };
+  return { ok: false, status: response.status, message: refusalMessage(response.status, payload, words) };
 }
 
 function unwrapData<T>(payload: unknown): T {
   return typeof payload === 'object' && payload !== null && 'data' in payload ? (payload as { data: T }).data : (payload as T);
 }
 
-function refusalMessage(status: number, payload: unknown): string {
+function refusalMessage(status: number, payload: unknown, { text, locale }: Words): string {
   // Before the payload: the framework's own text for these tells nobody what to do.
   if (status === 401 || status === 419) {
-    return 'Your session has expired. Reload the page and sign in again.';
+    return messagesFor(requestMessages, locale).sessionExpired;
   }
   if (typeof payload === 'object' && payload !== null) {
     const errors = (payload as { errors?: Record<string, unknown> }).errors;
@@ -694,11 +726,11 @@ function refusalMessage(status: number, payload: unknown): string {
     }
   }
   if (status === 403) {
-    return 'You do not have permission to do that.';
+    return text.forbidden;
   }
   if (status === 404) {
-    return 'That credential no longer exists, or creating credentials is unavailable right now.';
+    return text.notFound;
   }
 
-  return 'That action could not be completed.';
+  return text.failed;
 }
