@@ -3,7 +3,10 @@
 Notable changes to `bwh-auth`. Earlier releases are described in the README's version sections
 and on the GitHub releases page.
 
-## Unreleased
+## 0.13.0
+
+The source moved from `bherila/auth-react` to `packages/auth` in `bherila/ui`. The npm package keeps
+its name; its GitHub release files are on `bherila/ui` from this version on.
 
 Every component comes in English (`en`), Spanish (`es`), French (`fr`), and Simplified (`zh-Hans`) and
 Traditional (`zh-Hant`) Chinese. An English page keeps its words, with the two exceptions below.
@@ -35,9 +38,6 @@ Fixes:
   one that arrives after the change.
 
 ## 0.12.0
-
-The source moved from `bherila/auth-react` to `packages/auth` in `bherila/ui`. The npm package keeps
-its name; its GitHub release files are now on `bherila/ui`. No component changed in the move.
 
 Accessibility fixes. Tests that find these buttons by their exact accessible name need the new one;
 the visible text is unchanged.
