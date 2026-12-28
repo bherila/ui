@@ -3,6 +3,12 @@
 Notable changes per release of `bherila/ui` and `bwh-ui`, which always have the same version.
 `bwh-auth` has [its own](packages/auth/CHANGELOG.md).
 
+## v0.3.1 - 2026-12-28
+
+`bwh-ui` declares `@types/react` as an optional peer. Without it, an application that keeps its
+packages in pnpm's shared store lost the types of the components' props, which could fail its type
+check. Nothing else changes.
+
 ## v0.3.0 - 2026-12-25
 
 The optional `bwh-ui/pwa` module lets applications offer installation or show device instructions
