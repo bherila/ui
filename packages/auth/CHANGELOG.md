@@ -3,7 +3,7 @@
 Notable changes to `bwh-auth`. Earlier releases are described in the README's version sections
 and on the GitHub releases page.
 
-## Unreleased
+## 0.14.0
 
 New `ConnectedAppsSection`: the OAuth apps and agents that can use the signed-in person's account, the
 ones that registered themselves included, each with a Disconnect button. It uses auth-laravel's
