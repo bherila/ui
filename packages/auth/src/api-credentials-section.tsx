@@ -1,16 +1,15 @@
 import * as React from 'react';
 
 import { resolveAuthComponents } from './components';
-import { isFocusLost } from './focus';
-import { currentLocale, dateLocale, formatUnit, joinUnits, messagesFor, useMessages, type DurationUnit } from './locale';
+import { credentialRequest } from './credential-request';
+import { currentLocale, dateLocale, formatUnit, joinUnits, useMessages, type DurationUnit } from './locale';
 import { apiCredentialsMessages, type ApiCredentialsSectionCopy } from './messages/api-credentials';
-import { requestMessages } from './messages/request';
 import type { ScopePickerCopy } from './messages/scope-picker';
 import { ScopePicker, type ApiCredentialScopeGroup, type ApiCredentialScopePreset } from './scope-picker';
 import type { ScopeImplications } from './scope-selection';
 import type { AuthComponentInput } from './types';
+import { useListFocus } from './use-list-focus';
 import { VISUALLY_HIDDEN } from './visually-hidden';
-import { getCsrfToken } from './webauthn-utils';
 
 export interface ApiCredentialScope {
   id: string;
@@ -552,19 +551,6 @@ function AppSection({ indexUrl, index, components, csrfToken, request, onIssued,
   );
 }
 
-/** After a row is removed with its focused button, moves the focus to the list instead of losing it. */
-function useListFocus(rows: readonly unknown[]) {
-  const list = React.useRef<HTMLUListElement>(null);
-  const removed = React.useRef(false);
-  React.useEffect(() => {
-    if (!removed.current) return;
-    removed.current = false;
-    if (isFocusLost()) list.current?.focus();
-  }, [rows]);
-
-  return [list, () => { removed.current = true; }] as const;
-}
-
 function IssuedNotice({
   issued,
   text,
@@ -656,81 +642,4 @@ export function describeDuration(spec: string, locale: string = currentLocale())
     .filter((part): part is string => part !== null);
 
   return parts.length > 0 ? joinUnits(parts, locale) : spec;
-}
-
-type CredentialResult<T> = { ok: true; status: number; data: T } | { ok: false; status: number; message: string };
-
-async function credentialRequest<T = unknown>(
-  method: 'GET' | 'POST' | 'DELETE',
-  url: string,
-  body: object | undefined,
-  words: Words,
-  csrfToken?: string,
-  request?: ApiCredentialRequest,
-): Promise<CredentialResult<T>> {
-  if (request !== undefined) {
-    let result: ApiCredentialRequestResult;
-    try {
-      result = await request(method, url, body);
-    } catch {
-      return { ok: false, status: 0, message: messagesFor(requestMessages, words.locale).unreachable };
-    }
-
-    return result.ok ? { ok: true, status: result.status, data: unwrapData<T>(result.payload) } : result;
-  }
-
-  let response: Response;
-  try {
-    response = await fetch(url, {
-      method,
-      credentials: 'same-origin',
-      headers: {
-        Accept: 'application/json',
-        ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
-        ...(method !== 'GET' ? { 'X-CSRF-TOKEN': getCsrfToken(csrfToken) } : {}),
-      },
-      body: body !== undefined ? JSON.stringify(body) : undefined,
-    });
-  } catch {
-    return { ok: false, status: 0, message: messagesFor(requestMessages, words.locale).unreachable };
-  }
-
-  const payload: unknown = await response.json().catch(() => null);
-  if (response.ok) {
-    return { ok: true, status: response.status, data: unwrapData<T>(payload) };
-  }
-
-  return { ok: false, status: response.status, message: refusalMessage(response.status, payload, words) };
-}
-
-function unwrapData<T>(payload: unknown): T {
-  return typeof payload === 'object' && payload !== null && 'data' in payload ? (payload as { data: T }).data : (payload as T);
-}
-
-function refusalMessage(status: number, payload: unknown, { text, locale }: Words): string {
-  // Before the payload: the framework's own text for these tells nobody what to do.
-  if (status === 401 || status === 419) {
-    return messagesFor(requestMessages, locale).sessionExpired;
-  }
-  if (typeof payload === 'object' && payload !== null) {
-    const errors = (payload as { errors?: Record<string, unknown> }).errors;
-    if (errors && typeof errors === 'object') {
-      const first = Object.values(errors)[0];
-      if (Array.isArray(first) && typeof first[0] === 'string') {
-        return first[0];
-      }
-    }
-    const message = (payload as { message?: unknown }).message;
-    if (typeof message === 'string' && message !== '') {
-      return message;
-    }
-  }
-  if (status === 403) {
-    return text.forbidden;
-  }
-  if (status === 404) {
-    return text.notFound;
-  }
-
-  return text.failed;
 }

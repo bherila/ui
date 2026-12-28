@@ -3,6 +3,16 @@
 Notable changes to `bwh-auth`. Earlier releases are described in the README's version sections
 and on the GitHub releases page.
 
+## Unreleased
+
+New `ConnectedAppsSection`: the OAuth apps and agents that can use the signed-in person's account, the
+ones that registered themselves included, each with a Disconnect button. It uses auth-laravel's
+existing connections endpoint, so the server needs no change. `connectedAppsFrom` reads that
+endpoint's response.
+
+`@types/react` is declared as an optional peer. Without it, an application that keeps its packages in
+pnpm's shared store lost the types of the components' props, which could fail its type check.
+
 ## 0.13.0
 
 The source moved from `bherila/auth-react` to `packages/auth` in `bherila/ui`. The npm package keeps

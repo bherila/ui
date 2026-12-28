@@ -15,6 +15,7 @@ import { appSwitcherMessages } from '../messages/app-switcher';
 import { apiCredentialsMessages } from '../messages/api-credentials';
 import { browserHelpMessages } from '../messages/browser-help';
 import * as formMessages from '../messages/forms';
+import { connectedAppsMessages } from '../messages/connected-apps';
 import { invitationTreeMessages } from '../messages/invitation-tree';
 import { passkeyErrorMessages } from '../messages/passkey-errors';
 import { passkeyLoginMessages, passkeySectionMessages } from '../messages/passkey-section';
@@ -139,7 +140,7 @@ it('has different words in every language', () => {
   const same = new Set(['Passkeys', 'Sensible', 'Email', 'E-mail', 'Client ID']);
   const texts = (value: unknown): string[] => (typeof value === 'string' ? [value] : value !== null && typeof value === 'object' ? Object.values(value).flatMap(texts) : []);
   const catalogs: object[] = [
-    apiCredentialsMessages, appSwitcherMessages, browserHelpMessages, invitationTreeMessages, passkeyErrorMessages, passkeyLoginMessages, passkeySectionMessages,
+    apiCredentialsMessages, appSwitcherMessages, browserHelpMessages, connectedAppsMessages, invitationTreeMessages, passkeyErrorMessages, passkeyLoginMessages, passkeySectionMessages,
     requestMessages, scopePickerMessages, signInHistoryMessages, viewAsBannerMessages, ...Object.values(formMessages),
   ];
   for (const catalog of catalogs) {

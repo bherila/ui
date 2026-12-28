@@ -38,7 +38,7 @@ for (const peer of peers) {
     const readExports = (path, file) => declarationExports(readFileSync(join(path, file), 'utf8'));
     const baselineExports = readExports(baseline, 'dist/index.d.ts');
     // Runtime values added since the baseline, then type-only exports added since it.
-    const additions = ['AppSwitcher', 'AuthBrowserHelp', 'EmailCodeForm', 'FreshSignInRequiredError', 'PasswordConfirmationRequiredError', 'SIGN_IN_AUDIT_EVENTS', 'SignInHistory',
+    const additions = ['AppSwitcher', 'AuthBrowserHelp', 'ConnectedAppsSection', 'connectedAppsFrom', 'EmailCodeForm', 'FreshSignInRequiredError', 'PasswordConfirmationRequiredError', 'SIGN_IN_AUDIT_EVENTS', 'SignInHistory',
       'ViewAsBanner', 'confirmPasskey', 'confirmPasswordForPasskey', 'detectAuthBrowserIssues', 'formatViewAsRemaining',
       'LocaleProvider', 'InvitationTree', 'invitationRows', 'emptyListSelection', 'listSelectionReducer', 'orderedSelection', 'selectionRange', 'useListSelection',
       'parseAuthAuditLogPage', 'readAuthBrowserEnvironment', 'viewAsContextFrom'];
@@ -51,7 +51,8 @@ for (const peer of peers) {
       'type PasskeySectionProps', 'type PasskeySignInAgain',
       'type ApiCredentialsSectionCopy', 'type AppSwitcherCopy', 'type AuthBrowserHelpActionsCopy', 'type ChangePasswordFormCopy', 'type InvitationTreeCopy',
       'type LoginFormCopy', 'type PasskeyLoginButtonCopy', 'type PasskeySectionCopy', 'type PasswordResetRequestFormCopy', 'type ResetPasswordFormCopy',
-      'type ScopePickerCopy', 'type SignInHistoryCopy'];
+      'type ScopePickerCopy', 'type SignInHistoryCopy',
+      'type ConnectedApp', 'type ConnectedAppsSectionCopy', 'type ConnectedAppsSectionProps'];
     const expectedExports = [...baselineExports, ...additions, ...typeAdditions].sort();
     assert.deepEqual(readExports(installed, 'dist/index.d.ts'), expectedExports);
     assert.deepEqual(readExports(installed, 'dist/index.d.cts'), expectedExports);
