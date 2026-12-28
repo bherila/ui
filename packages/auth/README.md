@@ -24,6 +24,7 @@ The companion Laravel API package is
 - `PasskeyLoginButton`
 - `PasskeySection`
 - `ApiCredentialsSection`
+- `ConnectedAppsSection`
 - `AuthBrowserHelp`
 - `SignInHistory`
 - `ViewAsBanner`
@@ -625,6 +626,22 @@ New optional `components` for the picker, each falling back to a native element:
 
 `ScopePicker`, the group and preset types, and the pure helpers in `scope-selection` (`closeImplications`, `withScopes`, `withoutScopes`, ...) are exported for apps that build their own forms.
 
+## Connected apps
+
+`ConnectedAppsSection` lists the OAuth apps and agents that can use the signed-in person's account now,
+the ones that registered themselves included, and ends the access of any of them. It reads
+auth-laravel's connections endpoint, which is on whenever `oauth_server.credentials` is.
+
+```tsx
+<ConnectedAppsSection components={components} scopes={credentialIndex.scopes} />
+```
+
+- **What a row says:** the app's name, how it was registered, the addresses it returns to, its permissions, and when it was last given a token. The server does not record each use, so the last token is the latest sign of it. The app chose its own name if it registered itself; the row says so.
+- **Permissions** show the description from `scopes`, or the scope's id without one.
+- **Disconnect** revokes the person's access and refresh tokens for that app. Its next request is refused. The app can be connected again later, so there is no confirmation step.
+- **A list that cannot be read** shows an error and "Try again", never "No apps are connected".
+- `url`, `csrfToken`, `request`, `onSuccess`, `onError` and `copy` work as on `ApiCredentialsSection`.
+
 ## Endpoint Defaults
 
 Auth forms default to the Laravel package API routes where the Laravel package owns the endpoint:
@@ -635,6 +652,7 @@ Auth forms default to the Laravel package API routes where the Laravel package o
 - `POST /api/auth/two-factor/verify`
 - `POST /api/auth/two-factor/resend`
 - `POST /api/auth/two-factor/report/:token`
+- `GET /account/api-credentials/connections` (`ConnectedAppsSection`; requires `bherila-auth.oauth_server.credentials.enabled`)
 - `GET /api/auth/audit-log` (`SignInHistory`; requires `bherila-auth.audit.routes_enabled`)
 
 Passkey components default to the Laravel package routes:
