@@ -3,7 +3,7 @@
 Notable changes per release of `bherila/ui` and `bwh-ui`, which always have the same version.
 `bwh-auth` has [its own](packages/auth/CHANGELOG.md).
 
-## Unreleased
+## v0.4.0 - 2026-12-31
 
 New accents: Cobalt, Olive and Orchid. `ACCENTS` and `Accent::cases()` are now in the order of the
 color wheel, so a picker shows the new ones between the others.
