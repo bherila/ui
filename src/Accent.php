@@ -6,11 +6,14 @@ namespace BWH\Ui;
 enum Accent: string
 {
     case Ocean = 'ocean';
+    case Cobalt = 'cobalt';
     case Forest = 'forest';
     case Jade = 'jade';
+    case Olive = 'olive';
     case Amber = 'amber';
     case Rust = 'rust';
     case Plum = 'plum';
+    case Orchid = 'orchid';
     case Rose = 'rose';
     case Mono = 'mono';
 

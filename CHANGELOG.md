@@ -3,6 +3,19 @@
 Notable changes per release of `bherila/ui` and `bwh-ui`, which always have the same version.
 `bwh-auth` has [its own](packages/auth/CHANGELOG.md).
 
+## Unreleased
+
+New accents: Cobalt, Olive and Orchid. `ACCENTS` and `Accent::cases()` are now in the order of the
+color wheel, so a picker shows the new ones between the others.
+
+New colors in every accent: `--ui-solid` for a filled tile, bar or badge and `--ui-solid-alt` for a
+second fill of the same color, with `--ui-solid-fg` and `--ui-solid-alt-fg` for the text on them.
+All have a Tailwind utility. Ocean, Cobalt, Forest, Olive, Plum and Orchid can be told apart side by
+side, also with red-green color blindness.
+
+An application that switches over every accent needs a case for the new ones. The existing accents'
+colors have not changed.
+
 ## v0.3.1 - 2026-12-28
 
 `bwh-ui` declares `@types/react` as an optional peer. Without it, an application that keeps its

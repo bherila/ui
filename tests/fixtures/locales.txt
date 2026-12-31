@@ -22,15 +22,21 @@ section lang="en"
   i
     "Ocean"
   i
+    "Cobalt"
+  i
     "Forest"
   i
     "Jade"
+  i
+    "Olive"
   i
     "Amber"
   i
     "Rust"
   i
     "Plum"
+  i
+    "Orchid"
   i
     "Rose"
   i
@@ -61,15 +67,21 @@ section lang="es"
   i
     "Océano"
   i
+    "Cobalto"
+  i
     "Bosque"
   i
     "Jade"
+  i
+    "Oliva"
   i
     "Ámbar"
   i
     "Óxido"
   i
     "Ciruela"
+  i
+    "Orquídea"
   i
     "Rosa"
   i
@@ -100,15 +112,21 @@ section lang="fr"
   i
     "Océan"
   i
+    "Cobalt"
+  i
     "Forêt"
   i
     "Jade"
+  i
+    "Olive"
   i
     "Ambre"
   i
     "Rouille"
   i
     "Prune"
+  i
+    "Orchidée"
   i
     "Rose"
   i
@@ -139,15 +157,21 @@ section lang="zh-Hans"
   i
     "海洋"
   i
+    "钴蓝"
+  i
     "森林"
   i
     "翡翠"
+  i
+    "橄榄"
   i
     "琥珀"
   i
     "铁锈"
   i
     "梅子"
+  i
+    "兰花"
   i
     "玫瑰"
   i
@@ -178,15 +202,21 @@ section lang="zh-Hant"
   i
     "海洋"
   i
+    "鈷藍"
+  i
     "森林"
   i
     "翡翠"
+  i
+    "橄欖"
   i
     "琥珀"
   i
     "鐵鏽"
   i
     "梅子"
+  i
+    "蘭花"
   i
     "玫瑰"
   i

@@ -6,11 +6,14 @@ export const messages = {
     "waiting": "waiting",
     "accents": {
       "ocean": "Ocean",
+      "cobalt": "Cobalt",
       "forest": "Forest",
       "jade": "Jade",
+      "olive": "Olive",
       "amber": "Amber",
       "rust": "Rust",
       "plum": "Plum",
+      "orchid": "Orchid",
       "rose": "Rose",
       "mono": "Mono"
     }
@@ -21,11 +24,14 @@ export const messages = {
     "waiting": "en espera",
     "accents": {
       "ocean": "Océano",
+      "cobalt": "Cobalto",
       "forest": "Bosque",
       "jade": "Jade",
+      "olive": "Oliva",
       "amber": "Ámbar",
       "rust": "Óxido",
       "plum": "Ciruela",
+      "orchid": "Orquídea",
       "rose": "Rosa",
       "mono": "Monocromo"
     }
@@ -36,11 +42,14 @@ export const messages = {
     "waiting": "en attente",
     "accents": {
       "ocean": "Océan",
+      "cobalt": "Cobalt",
       "forest": "Forêt",
       "jade": "Jade",
+      "olive": "Olive",
       "amber": "Ambre",
       "rust": "Rouille",
       "plum": "Prune",
+      "orchid": "Orchidée",
       "rose": "Rose",
       "mono": "Monochrome"
     }
@@ -51,11 +60,14 @@ export const messages = {
     "waiting": "项待处理",
     "accents": {
       "ocean": "海洋",
+      "cobalt": "钴蓝",
       "forest": "森林",
       "jade": "翡翠",
+      "olive": "橄榄",
       "amber": "琥珀",
       "rust": "铁锈",
       "plum": "梅子",
+      "orchid": "兰花",
       "rose": "玫瑰",
       "mono": "单色"
     }
@@ -66,11 +78,14 @@ export const messages = {
     "waiting": "項待處理",
     "accents": {
       "ocean": "海洋",
+      "cobalt": "鈷藍",
       "forest": "森林",
       "jade": "翡翠",
+      "olive": "橄欖",
       "amber": "琥珀",
       "rust": "鐵鏽",
       "plum": "梅子",
+      "orchid": "蘭花",
       "rose": "玫瑰",
       "mono": "單色"
     }

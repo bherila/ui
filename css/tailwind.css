@@ -23,4 +23,8 @@
   --color-ui-title: var(--ui-title);
   --color-ui-count: var(--ui-count);
   --color-ui-count-fg: var(--ui-count-fg);
+  --color-ui-solid: var(--ui-solid);
+  --color-ui-solid-fg: var(--ui-solid-fg);
+  --color-ui-solid-alt: var(--ui-solid-alt);
+  --color-ui-solid-alt-fg: var(--ui-solid-alt-fg);
 }

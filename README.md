@@ -62,7 +62,8 @@ and iPads. The application supplies the manifest, service worker and any dismiss
 
 ## Accents
 
-Ocean (the default), Forest, Jade, Amber, Rust, Plum, Rose and Mono. Set one on the page:
+Ocean (the default), Cobalt, Forest, Jade, Olive, Amber, Rust, Plum, Orchid, Rose and Mono. Set one
+on the page:
 
 ```blade
 <html data-accent="{{ \BWH\Ui\Accent::fromOrDefault($stored)->value }}">
@@ -74,6 +75,22 @@ can show `<span class="ui-swatch" data-accent="forest"></span>`. The list for a 
 `Accent::cases()` in PHP and `ACCENTS` in React.
 
 `.ui-bar` gives a site's own top bar the accent's tint, and `.ui-heading` colors a section heading.
+
+Each accent also has two fills, for something that has to stand out from the page, such as a
+calendar day, a bar or a badge. Always use the text color that belongs to the fill:
+
+| Fill | Text on it | |
+| --- | --- | --- |
+| `--ui-solid` | `--ui-solid-fg` | The main fill, also for a dot or an outline |
+| `--ui-solid-alt` | `--ui-solid-alt-fg` | A second fill of the same color, for a second kind of the same thing |
+
+With `bwh-ui/tailwind.css` they are utilities too, such as `bg-ui-solid text-ui-solid-fg`.
+
+To give things on one page a color each, choose from Ocean, Cobalt, Forest, Olive, Plum and Orchid.
+Their `--ui-solid` fills can be told apart in light and dark, also with red-green color blindness.
+Headings, tints and second fills of two accents can still look alike, so always name the thing in
+words too. A popover or a dialog that is rendered at the end of the page is outside the element with
+the accent, so it needs its own `data-accent`.
 
 ## Components
 
@@ -201,7 +218,10 @@ composer update && composer lint && composer test
 
 - `tests/fixtures/*.txt` is the markup both halves must render. The React tests write it
   (`pnpm test -u`) and the Blade tests compare against it, so change both together.
-- `tests/accents.test.ts` checks every accent's text for 4.5:1 contrast, in light and dark.
+- `tests/accents.test.ts` checks every accent in light and dark: 4.5:1 contrast for text, 3:1 for the
+  fills, and that the fills to use side by side can be told apart.
+- To add an accent, add it to `css/accents.css`, `react/accents.ts`, `src/Accent.php` and
+  `scripts/messages.json`, then run `pnpm messages` and `pnpm test -u`.
 - To add a language or change a word, edit `scripts/messages.json` and run `pnpm messages`. A new
   language also goes in `Localization::LANGUAGES` and `react/match-locale.ts`.
 - To add an icon, add its Lucide name to `scripts/icons.mjs` and run `pnpm icons`.
