@@ -3,7 +3,9 @@
  * preview another accent inside it. Without the attribute a site is Ocean.
  * Dark values apply under a `dark` class, as in every app that uses this.
  *
- * tests/accents.test.ts checks each accent's text for a 4.5:1 contrast and
+ * --ui-solid and --ui-solid-alt are fills, each with the text that goes on it.
+ *
+ * tests/accents.test.ts checks text for a 4.5:1 contrast and fills for 3:1, and
  * keeps this list, react/accents.ts and src/Accent.php the same.
  */
 
@@ -22,6 +24,10 @@
     --ui-title: hsl(199 95% 21%);
     --ui-count: #fbbf24;
     --ui-count-fg: #3b2503;
+    --ui-solid: hsl(195 76% 27%);
+    --ui-solid-fg: #ffffff;
+    --ui-solid-alt: hsl(195 75% 41%);
+    --ui-solid-alt-fg: #141414;
   }
 
   .dark,
@@ -38,6 +44,49 @@
     --ui-title: hsl(192 88% 76%);
     --ui-count: #f5b02e;
     --ui-count-fg: #261a02;
+    --ui-solid: hsl(192 80% 78%);
+    --ui-solid-fg: #141414;
+    --ui-solid-alt: hsl(194 80% 32%);
+    --ui-solid-alt-fg: #ffffff;
+  }
+}
+
+@layer base {
+  [data-accent='cobalt'] {
+    --ui-bar: hsl(232 78% 91%);
+    --ui-bar-line: hsl(232 54.6% 82%);
+    --ui-side: hsl(232 78% 95.5%);
+    --ui-side-line: hsl(232 54.6% 88%);
+    --ui-selected: hsl(232 78% 87%);
+    --ui-tint: hsl(232 78% 90%);
+    --ui-tint-fg: hsl(232 62% 41%);
+    --ui-heading: hsl(232 62% 41%);
+    --ui-title: hsl(232 62% 38%);
+    --ui-count: #fbbf24;
+    --ui-count-fg: #3b2503;
+    --ui-solid: hsl(233 65% 47%);
+    --ui-solid-fg: #ffffff;
+    --ui-solid-alt: hsl(232 80% 68%);
+    --ui-solid-alt-fg: #141414;
+  }
+
+  .dark[data-accent='cobalt'],
+  .dark [data-accent='cobalt'] {
+    --ui-bar: hsl(232 40% 14%);
+    --ui-bar-line: hsl(232 40% 24%);
+    --ui-side: hsl(232 40% 10.5%);
+    --ui-side-line: hsl(232 40% 20%);
+    --ui-selected: hsl(232 50% 24%);
+    --ui-tint: hsl(232 48% 19%);
+    --ui-tint-fg: hsl(232 92% 82%);
+    --ui-heading: hsl(232 92% 82%);
+    --ui-title: hsl(232 92% 91%);
+    --ui-count: #f5b02e;
+    --ui-count-fg: #261a02;
+    --ui-solid: hsl(233 88% 73%);
+    --ui-solid-fg: #141414;
+    --ui-solid-alt: hsl(233 75% 59%);
+    --ui-solid-alt-fg: #ffffff;
   }
 }
 
@@ -54,6 +103,10 @@
     --ui-title: hsl(150 60% 19%);
     --ui-count: #fbbf24;
     --ui-count-fg: #3b2503;
+    --ui-solid: hsl(149 45% 16%);
+    --ui-solid-fg: #ffffff;
+    --ui-solid-alt: hsl(150 30% 45%);
+    --ui-solid-alt-fg: #141414;
   }
 
   .dark[data-accent='forest'],
@@ -69,6 +122,10 @@
     --ui-title: hsl(150 45% 79%);
     --ui-count: #f5b02e;
     --ui-count-fg: #261a02;
+    --ui-solid: hsl(152 38% 54%);
+    --ui-solid-fg: #141414;
+    --ui-solid-alt: hsl(154 50% 32%);
+    --ui-solid-alt-fg: #ffffff;
   }
 }
 
@@ -87,6 +144,10 @@
     --ui-title: hsl(168 80% 16%);
     --ui-count: #fbbf24;
     --ui-count-fg: #3b2503;
+    --ui-solid: hsl(170 75% 20%);
+    --ui-solid-fg: #ffffff;
+    --ui-solid-alt: hsl(170 50% 38%);
+    --ui-solid-alt-fg: #141414;
   }
 
   .dark[data-accent='jade'],
@@ -102,6 +163,49 @@
     --ui-title: hsl(168 20% 92%);
     --ui-count: #f5b02e;
     --ui-count-fg: #261a02;
+    --ui-solid: hsl(168 48% 58%);
+    --ui-solid-fg: #141414;
+    --ui-solid-alt: hsl(168 55% 30%);
+    --ui-solid-alt-fg: #ffffff;
+  }
+}
+
+@layer base {
+  [data-accent='olive'] {
+    --ui-bar: hsl(76 42% 91%);
+    --ui-bar-line: hsl(76 29.4% 82%);
+    --ui-side: hsl(76 42% 95.5%);
+    --ui-side-line: hsl(76 29.4% 88%);
+    --ui-selected: hsl(76 42% 87%);
+    --ui-tint: hsl(76 42% 90%);
+    --ui-tint-fg: hsl(76 68% 20%);
+    --ui-heading: hsl(76 68% 20%);
+    --ui-title: hsl(76 68% 17%);
+    --ui-count: #fbbf24;
+    --ui-count-fg: #3b2503;
+    --ui-solid: hsl(76 68% 25%);
+    --ui-solid-fg: #ffffff;
+    --ui-solid-alt: hsl(76 62% 35%);
+    --ui-solid-alt-fg: #141414;
+  }
+
+  .dark[data-accent='olive'],
+  .dark [data-accent='olive'] {
+    --ui-bar: hsl(76 28% 14%);
+    --ui-bar-line: hsl(76 28% 24%);
+    --ui-side: hsl(76 28% 10.5%);
+    --ui-side-line: hsl(76 28% 20%);
+    --ui-selected: hsl(76 35% 24%);
+    --ui-tint: hsl(76 33.6% 19%);
+    --ui-tint-fg: hsl(76 48% 64%);
+    --ui-heading: hsl(76 48% 64%);
+    --ui-title: hsl(76 48% 73%);
+    --ui-count: #f5b02e;
+    --ui-count-fg: #261a02;
+    --ui-solid: hsl(69 68% 66%);
+    --ui-solid-fg: #141414;
+    --ui-solid-alt: hsl(70 70% 28%);
+    --ui-solid-alt-fg: #ffffff;
   }
 }
 
@@ -119,6 +223,10 @@
     --ui-title: hsl(38 85% 22%);
     --ui-count: #1d4ed8;
     --ui-count-fg: #ffffff;
+    --ui-solid: hsl(34 85% 27%);
+    --ui-solid-fg: #ffffff;
+    --ui-solid-alt: hsl(36 75% 40%);
+    --ui-solid-alt-fg: #141414;
   }
 
   .dark[data-accent='amber'],
@@ -134,6 +242,10 @@
     --ui-title: hsl(38 78% 73%);
     --ui-count: #7cb7ff;
     --ui-count-fg: #06203f;
+    --ui-solid: hsl(38 78% 64%);
+    --ui-solid-fg: #141414;
+    --ui-solid-alt: hsl(36 80% 33%);
+    --ui-solid-alt-fg: #ffffff;
   }
 }
 
@@ -150,6 +262,10 @@
     --ui-title: hsl(16 75% 30%);
     --ui-count: #fbbf24;
     --ui-count-fg: #3b2503;
+    --ui-solid: hsl(16 75% 33%);
+    --ui-solid-fg: #ffffff;
+    --ui-solid-alt: hsl(18 62% 53%);
+    --ui-solid-alt-fg: #141414;
   }
 
   .dark[data-accent='rust'],
@@ -165,6 +281,10 @@
     --ui-title: hsl(16 78% 81%);
     --ui-count: #f5b02e;
     --ui-count-fg: #261a02;
+    --ui-solid: hsl(16 78% 72%);
+    --ui-solid-fg: #141414;
+    --ui-solid-alt: hsl(16 62% 46%);
+    --ui-solid-alt-fg: #ffffff;
   }
 }
 
@@ -181,6 +301,10 @@
     --ui-title: hsl(285 50% 33%);
     --ui-count: #fbbf24;
     --ui-count-fg: #3b2503;
+    --ui-solid: hsl(284 50% 28%);
+    --ui-solid-fg: #ffffff;
+    --ui-solid-alt: hsl(284 42% 60%);
+    --ui-solid-alt-fg: #141414;
   }
 
   .dark[data-accent='plum'],
@@ -196,6 +320,49 @@
     --ui-title: hsl(285 75% 92%);
     --ui-count: #f5b02e;
     --ui-count-fg: #261a02;
+    --ui-solid: hsl(285 70% 78%);
+    --ui-solid-fg: #141414;
+    --ui-solid-alt: hsl(284 55% 50%);
+    --ui-solid-alt-fg: #ffffff;
+  }
+}
+
+@layer base {
+  [data-accent='orchid'] {
+    --ui-bar: hsl(315 62% 91%);
+    --ui-bar-line: hsl(315 43.4% 82%);
+    --ui-side: hsl(315 62% 95.5%);
+    --ui-side-line: hsl(315 43.4% 88%);
+    --ui-selected: hsl(315 62% 87%);
+    --ui-tint: hsl(315 62% 90%);
+    --ui-tint-fg: hsl(315 65% 33%);
+    --ui-heading: hsl(315 65% 33%);
+    --ui-title: hsl(315 65% 30%);
+    --ui-count: #fbbf24;
+    --ui-count-fg: #3b2503;
+    --ui-solid: hsl(312 80% 39%);
+    --ui-solid-fg: #ffffff;
+    --ui-solid-alt: hsl(312 60% 60%);
+    --ui-solid-alt-fg: #141414;
+  }
+
+  .dark[data-accent='orchid'],
+  .dark [data-accent='orchid'] {
+    --ui-bar: hsl(315 32% 14%);
+    --ui-bar-line: hsl(315 32% 24%);
+    --ui-side: hsl(315 32% 10.5%);
+    --ui-side-line: hsl(315 32% 20%);
+    --ui-selected: hsl(315 40% 24%);
+    --ui-tint: hsl(315 38.4% 19%);
+    --ui-tint-fg: hsl(315 72% 80%);
+    --ui-heading: hsl(315 72% 80%);
+    --ui-title: hsl(315 72% 89%);
+    --ui-count: #f5b02e;
+    --ui-count-fg: #261a02;
+    --ui-solid: hsl(314 80% 62%);
+    --ui-solid-fg: #141414;
+    --ui-solid-alt: hsl(316 65% 45%);
+    --ui-solid-alt-fg: #ffffff;
   }
 }
 
@@ -212,6 +379,10 @@
     --ui-title: hsl(338 65% 33%);
     --ui-count: #fbbf24;
     --ui-count-fg: #3b2503;
+    --ui-solid: hsl(338 65% 36%);
+    --ui-solid-fg: #ffffff;
+    --ui-solid-alt: hsl(338 65% 61%);
+    --ui-solid-alt-fg: #141414;
   }
 
   .dark[data-accent='rose'],
@@ -227,6 +398,10 @@
     --ui-title: hsl(338 82% 91%);
     --ui-count: #f5b02e;
     --ui-count-fg: #261a02;
+    --ui-solid: hsl(338 82% 80%);
+    --ui-solid-fg: #141414;
+    --ui-solid-alt: hsl(338 58% 50%);
+    --ui-solid-alt-fg: #ffffff;
   }
 }
 
@@ -243,6 +418,10 @@
     --ui-title: hsl(0 0% 19%);
     --ui-count: #fbbf24;
     --ui-count-fg: #3b2503;
+    --ui-solid: hsl(0 0% 28%);
+    --ui-solid-fg: #ffffff;
+    --ui-solid-alt: hsl(0 0% 50%);
+    --ui-solid-alt-fg: #141414;
   }
 
   .dark[data-accent='mono'],
@@ -258,5 +437,9 @@
     --ui-title: hsl(0 0% 91%);
     --ui-count: #f5b02e;
     --ui-count-fg: #261a02;
+    --ui-solid: hsl(0 0% 82%);
+    --ui-solid-fg: #141414;
+    --ui-solid-alt: hsl(0 0% 45%);
+    --ui-solid-alt-fg: #ffffff;
   }
 }
